@@ -1,0 +1,150 @@
+#pragma kernel Trace
+
+Texture2D _Scene;
+SamplerState sampler_Scene;
+Texture3D _Volume;
+SamplerState sampler_Volume;
+RWTexture2D<float4> _Result;
+
+float4 _VolumeOrigin;
+float4 _VolumeSize;
+float4 _SunDir;
+float4 _SunColor;
+float4 _PlayerLight;
+float4 _PlayerColor;
+float4 _CameraPos;
+float4 _CameraForward;
+float4 _FrustumBL;
+float4 _FrustumTL;
+float4 _FrustumTR;
+float4 _FrustumBR;
+
+float4 SampleVoxel(int3 cell)
+{
+    if (any(cell < 0) || any(cell >= (int3)_VolumeSize.xyz))
+        return 0;
+    float3 uv = (float3(cell) + 0.5) / _VolumeSize.xyz;
+    return _Volume.SampleLevel(sampler_Volume, uv, 0);
+}
+
+bool Solid(float4 voxel) { return voxel.a >= 0.7; }
+bool Emissive(float4 voxel) { return voxel.a > 0.9; }
+bool Water(float4 voxel) { return voxel.a > 0.25 && voxel.a < 0.7; }
+
+bool March(float3 world, float3 dir, float limit, bool stopWater, out float4 voxel, out float3 normal, out float travel)
+{
+    voxel = 0;
+    normal = float3(0, 1, 0);
+    travel = 0;
+    float3 local = world - _VolumeOrigin.xyz;
+    int3 cell = int3(floor(local));
+    float3 frac = local - floor(local);
+    int3 step = int3(sign(dir));
+    step = int3(step.x == 0 ? 1 : step.x, step.y == 0 ? 1 : step.y, step.z == 0 ? 1 : step.z);
+    float3 delta = abs(1.0 / max(abs(dir), 1e-4));
+    float3 side = step > 0 ? (1.0 - frac) : frac;
+    side = max(side, 1e-3);
+    float3 tmax = side * delta;
+    bool escaping = true;
+    [loop]
+    for (int i = 0; i < 48; i++)
+    {
+        if (any(cell < 0) || any(cell >= (int3)_VolumeSize.xyz) || travel > limit)
+            return false;
+        float4 sampleVoxel = SampleVoxel(cell);
+        bool occupied = Solid(sampleVoxel) || (stopWater && Water(sampleVoxel));
+        if (escaping)
+            escaping = occupied;
+        else if (occupied)
+        {
+            voxel = sampleVoxel;
+            return true;
+        }
+        if (tmax.x < tmax.y && tmax.x < tmax.z)
+        {
+            cell.x += step.x;
+            travel = tmax.x;
+            tmax.x += delta.x;
+            normal = float3(-step.x, 0, 0);
+        }
+        else if (tmax.y < tmax.z)
+        {
+            cell.y += step.y;
+            travel = tmax.y;
+            tmax.y += delta.y;
+            normal = float3(0, -step.y, 0);
+        }
+        else
+        {
+            cell.z += step.z;
+            travel = tmax.z;
+            tmax.z += delta.z;
+            normal = float3(0, 0, -step.z);
+        }
+    }
+    return false;
+}
+
+[numthreads(8, 8, 1)]
+void Trace(uint3 id : SV_DispatchThreadID)
+{
+    uint width, height;
+    _Result.GetDimensions(width, height);
+    if (id.x >= width || id.y >= height)
+        return;
+    float2 uv = (float2(id.xy) + 0.5) / float2(width, height);
+    float3 scene = _Scene.SampleLevel(sampler_Scene, uv, 0).rgb;
+
+    // uv.y = 0 is the bottom of the image. The corner vectors already point forward.
+    float3 ray = lerp(lerp(_FrustumBL.xyz, _FrustumBR.xyz, uv.x), lerp(_FrustumTL.xyz, _FrustumTR.xyz, uv.x), uv.y);
+    float3 dir = ray / max(length(ray), 1e-4);
+    float4 hitVoxel;
+    float3 normal = float3(0, 1, 0);
+    float travel = 0;
+    if (dot(ray, _CameraForward.xyz) <= 0.01 || !March(_CameraPos.xyz, dir, 48.0, true, hitVoxel, normal, travel))
+    {
+        _Result[id.xy] = float4(scene, 1);
+        return;
+    }
+    float3 world = _CameraPos.xyz + dir * travel;
+    float3 viewDir = dir;
+    float3 outside = world + normal * 1.05;
+    float3 sunDir = normalize(_SunDir.xyz + float3(0, 0.0001, 0));
+    float sunEnergy = saturate(_SunDir.w);
+
+    float4 blocker;
+    float3 hitNormal;
+    float shadow = 1;
+    float ignored;
+    if (sunEnergy > 0.02 && March(outside, sunDir, 40.0, false, blocker, hitNormal, ignored))
+        shadow = 0;
+
+    float3 sky = _SunColor.rgb;
+    float3 bounceDir = normalize(normal + float3(0, 0.85, 0));
+    float3 bounce = sky * saturate(normal.y) * 0.08 * sunEnergy;
+    if (March(outside, bounceDir, 24.0, true, blocker, hitNormal, ignored))
+    {
+        if (Emissive(blocker))
+            bounce = blocker.rgb * 0.65;
+        else
+            bounce = blocker.rgb * sky * saturate(dot(hitNormal, sunDir)) * sunEnergy * 0.55;
+    }
+
+    if (_PlayerLight.w > 0.5)
+    {
+        float3 toward = _PlayerLight.xyz - outside;
+        float distanceToLight = length(toward);
+        float reach = saturate(1.0 - distanceToLight / _PlayerLight.w);
+        float3 lightDir = toward / max(distanceToLight, 0.001);
+        if (reach > 0.001 && !March(outside, lightDir, distanceToLight, false, blocker, hitNormal, ignored))
+            bounce += _PlayerColor.rgb * reach * reach * saturate(dot(normal, lightDir));
+    }
+
+    float3 color = scene * lerp(0.82, 1.0, shadow);
+    float luma = max(dot(scene, float3(0.30, 0.50, 0.20)), 0.2);
+    color += min(scene / luma, 1.2) * bounce * 0.18;
+    float3 reflectDir = reflect(viewDir, normal);
+    float grazing = pow(1.0 - saturate(dot(normal, -viewDir)), 5.0);
+    color += sky * saturate(reflectDir.y) * grazing * 0.05;
+    _Result[id.xy] = float4(max(color, 0), 1);
+}

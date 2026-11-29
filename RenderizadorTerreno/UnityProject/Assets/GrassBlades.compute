@@ -1,0 +1,4 @@
+#pragma kernel Blades
+
+// Tufos de grama sem raios (sombra do sol pelo mapa de sombra no pixel).
+#include "GrassBladesCore.hlsl"

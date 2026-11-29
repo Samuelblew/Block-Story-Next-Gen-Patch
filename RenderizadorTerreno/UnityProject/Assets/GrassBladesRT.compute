@@ -1,0 +1,7 @@
+#pragma kernel Blades
+#pragma require inlineraytracing
+
+// Tufos de grama com raios: um raio de sombra por tufo na cena de raios do mod.
+#define BS_MESH_RT 1
+#include "MeshQuery.hlsl"
+#include "GrassBladesCore.hlsl"

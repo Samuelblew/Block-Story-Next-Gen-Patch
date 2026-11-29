@@ -1,0 +1,17 @@
+Third-party components bundled with the Block Story Graphics Mod
+================================================================
+
+BepInEx 5 (and Unity Doorstop)
+  https://github.com/BepInEx/BepInEx
+  License: GNU Lesser General Public License v2.1 (LGPL-2.1).
+  Unity Doorstop: https://github.com/NeighTools/UnityDoorstop (LGPL-2.1).
+  Unmodified binaries. Source code is available at the links above.
+
+NVIDIA DLSS / NVIDIA Streamline (files nvngx_dlss.dll, sl.*.dll)
+  Copyright NVIDIA Corporation. All rights reserved.
+  Distributed under the NVIDIA RTX SDKs license (NVIDIA-DLSS-SDK-License.txt).
+  These files are NOT covered by the mod's own license.
+  "This software contains source code provided by NVIDIA Corporation."
+
+Block Story is a game by Mindblocks. This mod is not affiliated with or endorsed
+by Mindblocks or NVIDIA.

@@ -1,0 +1,69 @@
+#pragma kernel Trace
+#pragma require inlineraytracing
+
+// Iluminacao por raios em espaco de tela. Por pixel e por quadro:
+//  - sombra do sol com disco suave (1 raio na cena proxima e, se escapar, 1 no
+//    horizonte: montanhas distantes fazem sombra);
+//  - luz indireta (1 raio em cosseno). No ponto atingido: se ele estava na tela no
+//    quadro anterior, a luz acumulada ali (que ja traz os rebotes anteriores:
+//    rebotes infinitos sem raio extra); senao, sol com sombra, ceu e luz local.
+//    Escapando: o horizonte (chao distante) ou o ceu.
+// O acumulo temporal e o filtro a-trous do ScreenLight.compute limpam o ruido.
+
+#define BS_MESH_RT 1
+#include "MeshQuery.hlsl"
+#include "ScreenLightCommon.hlsl"
+
+Texture2D<float4> _Pos;
+Texture2D<float4> _Nrm;
+Texture2D<float4> _PrevHistory;   // luz acumulada do quadro anterior (rgb indireta, a sol)
+Texture2D<float4> _PrevPos;
+RWTexture2D<float4> _RawOut;
+
+[numthreads(8, 8, 1)]
+void Trace(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_Size.xy))
+        return;
+    float4 P = _Pos.Load(int3(id.xy, 0));
+    if (P.w <= 0)
+    {
+        _RawOut[id.xy] = float4(0, 0, 0, 1);
+        return;
+    }
+    float3 n = _Nrm.Load(int3(id.xy, 0)).xyz;
+    float3 world = P.xyz + _CamPos.xyz;
+    uint frame = (uint)_Frame.x;
+    float3 origin = world + n * (0.015 + P.w * 0.0015);
+    bool cache = _Frame.w < 0.5;
+
+    // Sombra do sol: disco suave, cena proxima e depois o horizonte.
+    float visibility = 0;
+    float strength = abs(_SunDir.w);
+    if (strength > 0.001 && dot(n, _SunDir.xyz) > -0.1)
+    {
+        float3 toSun = ConeSample(_SunDir.xyz, _Tuning.z, Noise2(id.xy, frame, 1u));
+        visibility = SceneOccluded(origin, toSun, _Tuning.y) || FarOccluded(origin, toSun) ? 0.0 : 1.0;
+    }
+
+    // Luz indireta.
+    float3 dir = CosineSample(n, Noise2(id.xy, frame, 5u));
+    SceneHit hit;
+    float3 radiance;
+    float farT;
+    if (SceneTrace(origin, dir, 0.01, _Tuning.x, false, true, hit))
+        radiance = SceneHitRadiance(hit, origin, dir, _Sky.rgb, _SunColor.rgb, _SunDir, _Tuning.y, cache,
+            _PrevHistory, _PrevPos, _PrevViewProj, _PrevCamPos.xyz);
+    else if (FarHit(origin, dir, farT))
+        radiance = FarRadiance(_Sky.rgb);
+    else
+        radiance = SkyRadiance(dir);
+    // Vaga-lumes (um raio que acerta uma tocha ou o ceu claro) estouram o filtro.
+    float cap = _Tuning.w * max(Luma(_Sky.rgb), 0.05);
+    float luma = Luma(radiance);
+    if (luma > cap)
+        radiance *= cap / luma;
+    if (any(isnan(radiance)))
+        radiance = 0;
+    _RawOut[id.xy] = float4(radiance, visibility);
+}

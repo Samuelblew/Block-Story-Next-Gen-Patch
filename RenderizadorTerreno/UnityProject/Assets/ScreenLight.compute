@@ -1,0 +1,293 @@
+#pragma kernel Prepare
+#pragma kernel Raster
+#pragma kernel Temporal
+#pragma kernel Filter
+#pragma kernel Sanitize
+
+// Imagem que vai para o DLSS. Um unico pixel NaN/Inf entra no acumulo temporal do
+// DLSS e apaga a tela inteira; sem DLSS ele passava despercebido.
+RWTexture2D<float4> _Image;
+float4 _ImageSize;
+
+[numthreads(8, 8, 1)]
+void Sanitize(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_ImageSize.xy))
+        return;
+    float4 c = _Image[id.xy];
+    if (any(isnan(c)) || any(isinf(c)))
+        c = float4(0, 0, 0, 1);
+    _Image[id.xy] = float4(clamp(c.rgb, 0.0, 64.0), saturate(c.a));
+}
+
+#include "ScreenLightCommon.hlsl"
+
+Texture2D<float> _Depth;
+RWTexture2D<float4> _PosOut;   // xyz relativo a camera, w profundidade linear (0 = ceu)
+RWTexture2D<float4> _NrmOut;   // xyz normal
+
+Texture2D<float4> _Pos;
+Texture2D<float4> _Nrm;
+Texture2D<float4> _PrevPos;
+Texture2D<float4> _PrevNrm;
+Texture2D<float4> _Raw;
+Texture2D<float4> _PrevHistory;
+Texture2D<float> _PrevLength;
+Texture2D<float> _Length;
+Texture2D<float4> _FilterIn;
+
+RWTexture2D<float4> _RawOut;
+RWTexture2D<float4> _HistoryOut;
+RWTexture2D<float> _LengthOut;
+RWTexture2D<float4> _FilterOut;
+
+float4 _BSHorizonSqueeze;   // global do HorizonLod: x inicio da compressao, w ativo
+int _DepthScale;            // 2 = passe em meia resolucao (profundidade a cada 2 pixels)
+
+// ---------------------------------------------------------------- preparo
+
+bool Sky(float raw)
+{
+    return abs(raw - _Frame.y) < 1e-7;
+}
+
+bool Neighbor(int2 pixel, out float3 relative)
+{
+    relative = 0;
+    if (any(pixel < 0) || any(pixel >= (int2)_Size.xy))
+        return false;
+    float raw = _Depth.Load(int3(pixel * _DepthScale, 0));
+    if (Sky(raw))
+        return false;
+    relative = RelativeFromDepth(uint2(pixel), raw);
+    return true;
+}
+
+[numthreads(8, 8, 1)]
+void Prepare(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_Size.xy))
+        return;
+    float raw = _Depth.Load(int3(id.xy * _DepthScale, 0));
+    if (Sky(raw))
+    {
+        _PosOut[id.xy] = 0;
+        _NrmOut[id.xy] = float4(0, 1, 0, 0);
+        return;
+    }
+    float3 p = RelativeFromDepth(id.xy, raw);
+    // (Antes: tudo alem do inicio da compressao do horizonte era descartado. Mas o
+    // terreno real tambem passa desse ponto, e ali a luz dos raios era cortada: uma
+    // linha que andava com o jogador no modo RT. Os pixels do horizonte nao leem
+    // este passe, entao nao precisam ser separados.)
+    // Normal pela profundidade: em cada eixo, o vizinho mais proximo (evita borda
+    // de outro objeto). Blocos sao alinhados aos eixos: normal quase reta vira reta.
+    float3 a, b, c, d;
+    bool ha = Neighbor(int2(id.xy) + int2(1, 0), a);
+    bool hb = Neighbor(int2(id.xy) - int2(1, 0), b);
+    bool hc = Neighbor(int2(id.xy) + int2(0, 1), c);
+    bool hd = Neighbor(int2(id.xy) - int2(0, 1), d);
+    float3 dx = ha && (!hb || length(a - p) < length(p - b)) ? a - p : (hb ? p - b : float3(1, 0, 0));
+    float3 dy = hc && (!hd || length(c - p) < length(p - d)) ? c - p : (hd ? p - d : float3(0, 0, 1));
+    float3 n = cross(dy, dx);
+    n = dot(n, n) > 1e-12 ? normalize(n) : float3(0, 1, 0);
+    if (dot(n, -p) < 0)
+        n = -n;
+    float3 m = abs(n);
+    float top = max(m.x, max(m.y, m.z));
+    if (top > 0.9)
+        n = m.x == top ? float3(sign(n.x), 0, 0) : (m.y == top ? float3(0, sign(n.y), 0) : float3(0, 0, sign(n.z)));
+    _PosOut[id.xy] = float4(p, max(dot(p, _CamForward.xyz), 1e-3));
+    _NrmOut[id.xy] = float4(n, 1);
+}
+
+// ---------------------------------------------------------------- raster (sem raios)
+
+// Oclusao de ambiente e sombra de contato em espaco de tela. rgb = fator de AO,
+// a = luz do sol que chega (contato).
+[numthreads(8, 8, 1)]
+void Raster(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_Size.xy))
+        return;
+    float4 P = _Pos.Load(int3(id.xy, 0));
+    if (P.w <= 0)
+    {
+        _RawOut[id.xy] = 1;
+        return;
+    }
+    float3 n = _Nrm.Load(int3(id.xy, 0)).xyz;
+    uint frame = (uint)_Frame.x;
+    float3 origin = P.xyz + n * (0.02 + P.w * 0.001);
+
+    const int samples = 8;
+    float occlusion = 0;
+    float radius = _Tuning2.z;
+    [loop]
+    for (int s = 0; s < samples; s++)
+    {
+        float2 u = Noise2(id.xy, frame, (uint)s + 1u);
+        float3 dir = CosineSample(n, u);
+        float reach = radius * (0.25 + 0.75 * frac(u.x * 7.31 + u.y));
+        float3 sp = origin + dir * reach;
+        float2 pixel;
+        if (!PixelOf(_ViewProj, sp, pixel))
+            continue;
+        float4 Q = _Pos.Load(int3(pixel, 0));
+        if (Q.w <= 0)
+            continue;
+        float depth = dot(sp, _CamForward.xyz);
+        float gap = depth - Q.w;
+        if (gap > 0.03 && gap < radius * 1.5)
+            occlusion += 1.0 - smoothstep(radius * 0.8, radius * 1.5, gap);
+    }
+    float ao = 1.0 - _Tuning2.y * occlusion / samples;
+
+    float contact = 1;
+    float strength = abs(_SunDir.w);
+    if (strength > 0.001 && dot(n, _SunDir.xyz) > 0)
+    {
+        float jitter = Noise(id.xy, frame, 11u);
+        [loop]
+        for (int k = 0; k < 10; k++)
+        {
+            float3 sp = origin + _SunDir.xyz * ((k + jitter) * 0.22);
+            float2 pixel;
+            if (!PixelOf(_ViewProj, sp, pixel))
+                break;
+            float4 Q = _Pos.Load(int3(pixel, 0));
+            if (Q.w <= 0)
+                continue;
+            float gap = dot(sp, _CamForward.xyz) - Q.w;
+            if (gap > 0.02 && gap < 0.6)
+            {
+                contact = 0;
+                break;
+            }
+        }
+    }
+    _RawOut[id.xy] = float4(ao, ao, ao, contact);
+}
+
+// ---------------------------------------------------------------- acumulo temporal
+
+[numthreads(8, 8, 1)]
+void Temporal(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_Size.xy))
+        return;
+    float4 P = _Pos.Load(int3(id.xy, 0));
+    float4 raw = _Raw.Load(int3(id.xy, 0));
+    if (P.w <= 0)
+    {
+        _HistoryOut[id.xy] = raw;
+        _LengthOut[id.xy] = 0;
+        return;
+    }
+    float3 n = _Nrm.Load(int3(id.xy, 0)).xyz;
+    float4 history = raw;
+    float length = 1;
+    if (_Frame.w < 0.5)
+    {
+        // Mesmo ponto do mundo no quadro anterior.
+        float3 relativePrev = P.xyz + (_CamPos.xyz - _PrevCamPos.xyz);
+        float4 clip = mul(_PrevViewProj, float4(relativePrev, 1.0));
+        if (clip.w > 1e-4)
+        {
+            float2 ndc = clip.xy / clip.w;
+            float2 pp = float2((ndc.x * 0.5 + 0.5) * _Size.x, (0.5 - ndc.y * 0.5) * _Size.y) - 0.5;
+            int2 base = (int2)floor(pp);
+            float2 f = pp - base;
+            float4 sum = 0;
+            float lengthSum = 0;
+            float weightSum = 0;
+            float tolerance = 0.06 + P.w * 0.006;
+            [unroll]
+            for (int j = 0; j < 2; j++)
+            [unroll]
+            for (int i = 0; i < 2; i++)
+            {
+                int2 q = base + int2(i, j);
+                if (any(q < 0) || any(q >= (int2)_Size.xy))
+                    continue;
+                float4 Q = _PrevPos.Load(int3(q, 0));
+                if (Q.w <= 0)
+                    continue;
+                float3 prevRelative = Q.xyz + (_PrevCamPos.xyz - _CamPos.xyz);
+                if (distance(prevRelative, P.xyz) > tolerance)
+                    continue;
+                if (dot(_PrevNrm.Load(int3(q, 0)).xyz, n) < 0.85)
+                    continue;
+                float w = (i == 0 ? 1.0 - f.x : f.x) * (j == 0 ? 1.0 - f.y : f.y);
+                sum += _PrevHistory.Load(int3(q, 0)) * w;
+                lengthSum += _PrevLength.Load(int3(q, 0)) * w;
+                weightSum += w;
+            }
+            if (weightSum > 0.05)
+            {
+                history = sum / weightSum;
+                length = min(lengthSum / weightSum + 1.0, 64.0);
+            }
+        }
+    }
+    float alpha = max(1.0 / length, _Frame.z);
+    _HistoryOut[id.xy] = lerp(history, raw, alpha);
+    _LengthOut[id.xy] = length;
+}
+
+// ---------------------------------------------------------------- filtro a-trous
+
+[numthreads(8, 8, 1)]
+void Filter(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint2)_Size.xy))
+        return;
+    float4 P = _Pos.Load(int3(id.xy, 0));
+    float4 center = _FilterIn.Load(int3(id.xy, 0));
+    if (P.w <= 0)
+    {
+        _FilterOut[id.xy] = center;
+        return;
+    }
+    float3 n = _Nrm.Load(int3(id.xy, 0)).xyz;
+    float lp = Luma(center.rgb);
+    float length = max(_Length.Load(int3(id.xy, 0)), 1.0);
+    // Mais filtro enquanto o historico e curto (depois de mover a camera).
+    float sigma = 0.35 + 3.0 / length;
+    int step = (int)_Tuning2.w;
+    const float kernel[3] = { 0.375, 0.25, 0.0625 };
+    float shadowWeight = kernel[0] * kernel[0];
+    float colorSum = shadowWeight;
+    float shadowAcc = center.a * shadowWeight;
+    float3 colorAcc = center.rgb * colorSum;
+    [loop]
+    for (int dy = -2; dy <= 2; dy++)
+    [loop]
+    for (int dx = -2; dx <= 2; dx++)
+    {
+        if (dx == 0 && dy == 0)
+            continue;
+        int2 q = int2(id.xy) + int2(dx, dy) * step;
+        if (any(q < 0) || any(q >= (int2)_Size.xy))
+            continue;
+        float4 Q = _Pos.Load(int3(q, 0));
+        if (Q.w <= 0)
+            continue;
+        float k = kernel[abs(dx)] * kernel[abs(dy)];
+        // Distancia ao plano do pixel central: superficies planas em angulo raso
+        // continuam juntas; um degrau separa.
+        float plane = abs(dot(Q.xyz - P.xyz, n));
+        float wz = exp(-plane / (0.04 + P.w * 0.004 * step));
+        float wn = pow(saturate(dot(_Nrm.Load(int3(q, 0)).xyz, n)), 64.0);
+        float4 sampleValue = _FilterIn.Load(int3(q, 0));
+        float lq = Luma(sampleValue.rgb);
+        float wl = exp(-abs(lq - lp) / (sigma * (lp + lq) * 0.5 + 0.02));
+        float wc = k * wz * wn * wl;
+        float ws = k * wz * wn;
+        colorAcc += sampleValue.rgb * wc;
+        colorSum += wc;
+        shadowAcc += sampleValue.a * ws;
+        shadowWeight += ws;
+    }
+    _FilterOut[id.xy] = float4(colorAcc / max(colorSum, 1e-5), shadowAcc / max(shadowWeight, 1e-5));
+}

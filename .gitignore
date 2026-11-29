@@ -1,0 +1,28 @@
+# --- Nao publicar ---------------------------------------------------------
+# Codigo descompilado do jogo (direitos da Mindblocks) e ferramentas locais.
+Tools/
+# Referencias de terceiros (Distant Horizons, pacotes RTX): nao sao nossos.
+DH Ref/
+RTX Ref/
+# Copias de seguranca locais.
+Back ups/
+# SDK da NVIDIA (DLSS/Streamline): a licenca da NVIDIA proibe distribui-lo sob
+# licenca de codigo aberto. As DLLs vao so no zip do lancamento (Package-Release.ps1).
+RenderizadorTerreno/Native/Streamline/
+*.dll
+*.obj
+*.pdb
+
+# --- Gerados ----------------------------------------------------------------
+Release/
+**/bin/
+**/obj/
+RenderizadorTerreno/UnityProject/Library/
+RenderizadorTerreno/UnityProject/Temp/
+RenderizadorTerreno/UnityProject/Logs/
+RenderizadorTerreno/UnityProject/UserSettings/
+RenderizadorTerreno/UnityProject/BuiltBundles/
+*.log
+
+# Dumps de depuracao
+chunk-dump.txt

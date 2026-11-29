@@ -1,0 +1,27 @@
+MOD GRAFICO PARA BLOCK STORY
+============================
+
+INSTALAR
+1. Na Steam: botao direito em Block Story > Gerenciar > Ver arquivos locais.
+2. Arraste TUDO deste zip para dentro dessa pasta (onde fica "Block Story.exe").
+   Se perguntar, substitua os arquivos.
+3. Abra o jogo. Na primeira vez o mod ajusta as opcoes ao seu computador.
+
+OPCOES
+Menu ESC > Graficos: no fim da pagina fica a secao do mod (liga/desliga cada
+recurso, distancia do horizonte, grama, nuvens, DLSS e as teclas de atalho).
+
+RAY TRACING E DLSS
+- Precisam do jogo em DirectX 12. Se o mod avisar, na Steam:
+  Propriedades > Opcoes de inicializacao > escreva: -force-d3d12
+- Ray tracing: placa com ray tracing (NVIDIA RTX 20 ou mais nova, AMD RX 6000 ou
+  mais nova). DLSS: so NVIDIA RTX.
+- Sem essas placas o mod funciona normalmente, sem esses dois recursos.
+
+DESINSTALAR
+Apague a pasta BepInEx\plugins\TerrainRenderer.
+Para remover tudo: apague tambem a pasta BepInEx, winhttp.dll,
+doorstop_config.ini e .doorstop_version.
+
+O mod inclui o BepInEx 5 (carregador de mods, licenca LGPL 2.1) e componentes do
+NVIDIA DLSS (licenca da NVIDIA). Veja a pasta GraphicsMod-Licenses.

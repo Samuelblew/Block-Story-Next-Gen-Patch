@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\</OutputPath>
+    <AssemblyName>TerrainRenderer</AssemblyName>
+    <DebugType>none</DebugType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="BounceAtlas.cs" />
+    <Compile Include="DlssUpscaler.cs" />
+    <Compile Include="ChunkArchive.cs" />
+    <Compile Include="HorizonCache.cs" />
+    <Compile Include="HorizonLod.cs" />
+    <Compile Include="HorizonMesher.cs" />
+    <Compile Include="HorizonSampler.cs" />
+    <Compile Include="HorizonStructures.cs" />
+    <Compile Include="MeshAccel.cs" />
+    <Compile Include="PathTrace.cs" />
+    <Compile Include="CarriedLighting.cs" />
+    <Compile Include="ScreenLighting.cs" />
+    <Compile Include="SkySystem.cs" />
+    <Compile Include="GrassField.cs" />
+    <Compile Include="PerfBench.cs" />
+    <Compile Include="ModMenu.cs" />
+    <Compile Include="ModText.cs" />
+    <Compile Include="TerrainBloom.cs" />
+    <Compile Include="TerrainRenderer.cs" />
+    <Compile Include="WaterReflection.cs" />
+    <Compile Include="WaterFaces.cs" />
+    <Compile Include="WaterView.cs" />
+    <Compile Include="WorldBounce.cs" />
+    <Compile Include="WorldEmitters.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Blocksters.MathLib"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\Blocksters.MathLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule"><HintPath>D:\SteamLibrary\steamapps\common\BlockStory\Block Story_Data\Managed\UnityEngine.SharedInternalsModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
