@@ -18,7 +18,9 @@ void BlockReflection(float tile, bool transparent, out float strength, out float
     roughness = 1;
     if (transparent)
     {
-        if (id == 32 || id == 40 || id == 28 || id == 13)
+        // 32 vidro claro, 40 janela com moldura de madeira. (28 e a trelica de madeira
+        // e 13 as barras de ferro: nao sao vidro e refletiam como espelho.)
+        if (id == 32 || id == 40)
         {
             strength = 0.78;
             roughness = 0.06;
@@ -634,7 +636,9 @@ bool TraceReflection(float3 world, float3 dir, float3 sky, float4 skyLight, out 
     if (rtLight)
     {
         // Mesma luz da cena: usa o que o passe de tela calculou no ponto refletido.
-        color = SceneHitRadiance(hit, origin, dir, _BSSceneSky.rgb, _BSSceneSun.rgb, skyLight, 96, true,
+        // Sem o atalho da luz da tela: o ponto refletido entrava e saia da tela ao
+        // andar/pular e trocava entre dois sombreamentos diferentes (reflexo piscando).
+        color = SceneHitRadiance(hit, origin, dir, _BSSceneSky.rgb, _BSSceneSun.rgb, skyLight, 96, false,
             _BSRtLight, _BSRtPos, _BSRtViewProj, _BSRtCamPos.xyz);
         float4 ignoredBaked;
         float3 ignoredNormal;
@@ -679,6 +683,13 @@ bool MeshReflect(float3 world, float3 dir, float3 sky, float4 skyLight, float2 p
 #endif
 }
 
+// Um raio por pixel (agua e vidro): o reflexo e o assunto principal da superficie;
+// dividir um raio entre 2x2 pixels deixava ele em blocos que cintilavam ao mover.
+bool MeshReflectPixel(float3 world, float3 dir, float3 sky, float4 skyLight, out float3 color, out float travel, out bool foliage)
+{
+    return TraceReflection(world, dir, sky, skyLight, color, travel, foliage);
+}
+
 #else
 
 float MeshTravel(float3 origin, float3 dir, float reach) { return -1; }
@@ -695,6 +706,13 @@ float MeshAmbient(float3 world, float3 faceNormal, float2 pixel, out float3 blee
 }
 float MeshBlocks(float3 world, float3 faceNormal, float3 dir, float reach) { return -1; }
 bool MeshReflect(float3 world, float3 dir, float3 sky, float4 skyLight, float2 pixel, out float3 color, out float travel, out bool foliage)
+{
+    color = sky;
+    travel = -1;
+    foliage = false;
+    return false;
+}
+bool MeshReflectPixel(float3 world, float3 dir, float3 sky, float4 skyLight, out float3 color, out float travel, out bool foliage)
 {
     color = sky;
     travel = -1;

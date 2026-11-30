@@ -163,6 +163,11 @@ fixed4 FragBase(Varyings i) : SV_Target
     // o pixel nao e desta camera, e o shader cai no caminho antigo.
     float4 screen;
     float screenWeight = ScreenLightAtN(i.world, i.normal, screen);
+    #if defined(BS_GLASS)
+    // O passe de tela nao ve o vidro (so a profundidade do que esta atras): a luz
+    // dele seria a da superficie de tras. Vidro usa a luz normal.
+    screenWeight = 0;
+    #endif
     int screenMode = ScreenLightMode();
     half rayWeight = screenMode == BS_SCREEN_RAYS ? (half)screenWeight : 0.0h;
     half rasterWeight = screenMode == BS_SCREEN_RASTER ? (half)screenWeight : 0.0h;
@@ -361,11 +366,18 @@ fixed4 FragBase(Varyings i) : SV_Target
     half atlasMask = max(specular.r, max(specular.g, specular.b));
     if (atlasMask > 0.04h && smoothness > 0.2h)
         profileRough *= lerp(1.0, 0.6, smoothness);
-    float response = profileStrength * (1.0 - profileRough);
+    // So o painel de vidro (pixel semitransparente na textura) se comporta como vidro.
+    // Frame de madeira/ferro e barras sao opacos (alfa ~1) e os vaos entre barras sao
+    // vazios (alfa ~0): esses ficam como a textura manda, sem reflexo nem opacidade
+    // minima. Antes o bloco inteiro refletia e o vao das barras virava vidro cinza.
+    // (Atlas textures_tr: vidro claro alfa ~0,30, janela ~0,31 no vidro e 1 na moldura,
+    // vidros coloridos ~0,80. A moldura e as barras sao 1; os vaos, 0.)
+    half pane = smoothstep(0.02h, 0.12h, opacity) * (1.0h - smoothstep(0.93h, 0.99h, opacity));
+    float response = profileStrength * (1.0 - profileRough) * pane;
     if (profileStrength > 0.5h)
-        opacity = max(opacity, 0.5h);
+        opacity = lerp(opacity, max(opacity, 0.5h), pane);
     else if (profileStrength > 0.04h)
-        opacity = max(opacity, 0.28h);
+        opacity = lerp(opacity, max(opacity, 0.28h), pane);
     float3 face = SafeTerrainNormal(lerp(i.normal, normal, 0.85h));
     if (dot(face, toEye) < 0)
         face = -face;
@@ -377,12 +389,22 @@ fixed4 FragBase(Varyings i) : SV_Target
     float3 reflectedColor;
     float reflectedDistance;
     bool reflectedFoliage;
-    if (response > 0.03 && MeshReflect(i.world, reflectedRay, glassSky, _BSSkyLight, i.pos.xy, reflectedColor, reflectedDistance, reflectedFoliage))
+    if (response > 0.03 && MeshReflectPixel(i.world, reflectedRay, glassSky, _BSSkyLight, reflectedColor, reflectedDistance, reflectedFoliage))
     {
-        half curve = pow(1.0h - saturate(dot(face, toEye)), 2.5h);
-        half fresnel = profileStrength > 0.65h
-            ? lerp(0.58h, 0.9h, curve)
-            : lerp(response * 0.45h, response, curve);
+        // Reflexo do vidro: visivel de frente (~18% no vidro claro) e quase espelho de
+        // raspao. (58-90% sempre parecia espelho; o Fresnel fisico puro, 4%, sumia.)
+        // Vidro claro e janela (perfil 0,78): ~18% de frente, quase espelho de raspao.
+        // Gelo (perfil 0,72) e vidros coloridos ficam com a curva original (a nova
+        // deixava o gelo quase sem reflexo).
+        half facingCurve = pow(1.0h - saturate(dot(face, toEye)), 2.5h);
+        half fresnel;
+        if (profileStrength > 0.75h)
+            fresnel = lerp(0.18h, 0.9h, pow(1.0h - saturate(dot(face, toEye)), 3.0h));
+        else if (profileStrength > 0.65h)
+            fresnel = lerp(0.58h, 0.9h, facingCurve);
+        else
+            fresnel = lerp((half)response * 0.45h, (half)response, facingCurve);
+        fresnel *= pane;
         result = lerp(result, reflectedColor, fresnel);
         opacity = max(opacity, fresnel * (profileStrength > 0.6 ? 1.0h : 0.35h));
     }

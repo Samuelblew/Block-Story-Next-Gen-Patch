@@ -76,6 +76,16 @@ public sealed class MeshAccel
             // de segundos (com 2, a luz indireta via buracos por chunks faltando).
             if (draining)
                 admitted = Drain(16);
+            // Malhas que o jogo trocou (chunk refeito/carregado): atualiza os dados de
+            // superficie ANTES da reconstrucao. A estrutura usa a malha nova assim que
+            // e reconstruida; se os dados ficassem para a varredura (0,8 s), os indices
+            // dos triangulos apontavam para a malha antiga (reflexo piscando, com
+            // textura errada e buracos ao carregar chunks).
+            // So troca de OBJETO de malha (chunk carregado/refeito com malha nova), com
+            // limite por quadro. Mudanca de forma na mesma malha fica para a varredura:
+            // alguns objetos atualizam a malha no lugar todo quadro, e reconstrui-los
+            // sempre fez o buffer de triangulos crescer ate faltar memoria (crash).
+            admitted += RefreshChanged(32, out _);
             bool moved = false;
             if (!draining && Time.unscaledTime >= nextFastBuild)
             {
@@ -247,6 +257,41 @@ public sealed class MeshAccel
             nextScan = Time.unscaledTime + 0.8f;
         }
         return used;
+    }
+
+    private readonly List<Piece> changedScratch = new List<Piece>();
+
+    private int RefreshChanged(int budget, out bool pending)
+    {
+        pending = false;
+        changedScratch.Clear();
+        foreach (var pair in pieces)
+        {
+            Piece piece = pair.Value;
+            Renderer renderer = piece.Renderer;
+            if (renderer == null || renderer is SkinnedMeshRenderer || !Alive(renderer))
+                continue;
+            if (!piece.Sun && !piece.Reflect)
+                continue;
+            Mesh mesh = SourceMesh(renderer);
+            ulong meshId = mesh != null ? EntityId.ToULong(mesh.GetEntityId()) : 0ul;
+            if (piece.Mesh == meshId || meshId == 0ul)
+                continue;
+            if (changedScratch.Count >= budget)
+            {
+                pending = true;
+                break;
+            }
+            changedScratch.Add(piece);
+        }
+        foreach (Piece piece in changedScratch)
+        {
+            Mesh mesh = SourceMesh(piece.Renderer);
+            ulong meshId = mesh != null ? EntityId.ToULong(mesh.GetEntityId()) : 0ul;
+            Detach(piece);
+            Attach(piece, meshId, mesh != null ? mesh.vertexCount : 0);
+        }
+        return changedScratch.Count;
     }
 
     private static bool SameShape(Piece piece, Mesh mesh)
@@ -460,7 +505,25 @@ public sealed class MeshAccel
     {
         if (piece.TriCount <= 0)
             return;
-        freeTris.Add(new TriRange { Start = piece.TriStart, Count = piece.TriCount });
+        // Lista ordenada e com faixas vizinhas juntadas: sem isso o espaco livre se
+        // fragmentava e o buffer so crescia.
+        int start = piece.TriStart, count = piece.TriCount;
+        int at = 0;
+        while (at < freeTris.Count && freeTris[at].Start < start)
+            at++;
+        if (at > 0 && freeTris[at - 1].Start + freeTris[at - 1].Count == start)
+        {
+            at--;
+            start = freeTris[at].Start;
+            count += freeTris[at].Count;
+            freeTris.RemoveAt(at);
+        }
+        if (at < freeTris.Count && start + count == freeTris[at].Start)
+        {
+            count += freeTris[at].Count;
+            freeTris.RemoveAt(at);
+        }
+        freeTris.Insert(at, new TriRange { Start = start, Count = count });
         piece.TriStart = 0;
         piece.TriCount = 0;
     }

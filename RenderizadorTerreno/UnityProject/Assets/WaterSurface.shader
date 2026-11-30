@@ -190,7 +190,7 @@ Shader "BlockStoryMod/Water"
                 float3 reflectedMesh;
                 float reflectedDistance;
                 bool reflectedFoliage;
-                meshReflection = MeshReflect(i.world, reflectedRay, reflection, _BSSkyLight, i.pos.xy, reflectedMesh, reflectedDistance, reflectedFoliage);
+                meshReflection = MeshReflectPixel(i.world, reflectedRay, reflection, _BSSkyLight, reflectedMesh, reflectedDistance, reflectedFoliage);
                 if (meshReflection && underwater < 0.35h && horizontal)
                     reflection = reflectedMesh;
                 else if (_BSVoxelTrace > 0.5 && underwater < 0.35h && horizontal)
