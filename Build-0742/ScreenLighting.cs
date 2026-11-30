@@ -14,6 +14,7 @@ public sealed class ScreenLighting : MonoBehaviour
     private static readonly int DepthTextureId = Shader.PropertyToID("_CameraDepthTexture");
     private static readonly int LightId = Shader.PropertyToID("_BSRtLight");
     private static readonly int PosId = Shader.PropertyToID("_BSRtPos");
+    private static readonly int NrmId = Shader.PropertyToID("_BSRtNrm");
     private static readonly int ViewProjGlobalId = Shader.PropertyToID("_BSRtViewProj");
     private static readonly int CamPosGlobalId = Shader.PropertyToID("_BSRtCamPos");
     private static readonly int ParamsId = Shader.PropertyToID("_BSRtParams");
@@ -253,6 +254,7 @@ public sealed class ScreenLighting : MonoBehaviour
         }
         cmd.SetGlobalTexture(LightId, input);
         cmd.SetGlobalTexture(PosId, positions[current]);
+        cmd.SetGlobalTexture(NrmId, normals[current]);
 
         Shader.SetGlobalMatrix(ViewProjGlobalId, viewProj);
         Shader.SetGlobalVector(CamPosGlobalId, camera3);

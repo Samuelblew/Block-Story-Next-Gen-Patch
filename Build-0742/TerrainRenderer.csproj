@@ -14,6 +14,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="BounceAtlas.cs" />
+    <Compile Include="FastTimers.cs" />
+    <Compile Include="LevelTweaks.cs" />
     <Compile Include="DlssUpscaler.cs" />
     <Compile Include="ChunkArchive.cs" />
     <Compile Include="HorizonCache.cs" />

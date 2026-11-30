@@ -7,6 +7,7 @@
 
 Texture2D<float4> _BSRtLight;
 Texture2D<float4> _BSRtPos;
+Texture2D<float4> _BSRtNrm;
 float4x4 _BSRtViewProj;
 float4 _BSRtCamPos;
 float4 _BSRtParams;
@@ -42,21 +43,29 @@ float ScreenLightAtN(float3 world, float3 normal, out float4 light)
     int2 pixel = int2(at);
     if (any(pixel < 0) || pixel.x >= (int)width || pixel.y >= (int)height)
         return 0;
-    // O passe roda em meia resolucao: na borda de um bloco o pixel mais perto pode
-    // ser de outra superficie. Testa ele e os 3 vizinhos do lado mais proximo e fica
-    // com o que guardou a posicao mais parecida.
+    // O passe roda em meia resolucao (e com resolucao baixa os pixels dele ficam
+    // grandes). Mistura bilinear dos 4 vizinhos, mas so dos que sao da MESMA face:
+    // mesmo plano e mesma normal. Antes pegava um pixel so, e na quina do bloco o
+    // pixel da lateral passava no teste do plano do topo: borda serrilhada.
     float distanceToEye = length(relative);
     bool hasNormal = dot(normal, normal) > 0.25;
     if (hasNormal)
         normal = normalize(normal);
     float tolerance = hasNormal ? 0.06 + distanceToEye * 0.003 : 0.08 + distanceToEye * 0.004;
-    int2 step = int2(frac(at.x) < 0.5 ? -1 : 1, frac(at.y) < 0.5 ? -1 : 1);
-    int2 best = int2(-1, -1);
-    float bestError = tolerance;
+    float2 pc = at - 0.5;
+    int2 base = int2(floor(pc));
+    float2 f = pc - base;
+    float4 sum = 0;
+    float weightSum = 0;
+    // Janela 4x4 em volta do ponto. Os 4 do meio pesam pela bilinear; o anel de fora
+    // pesa muito pouco e so decide quando nenhum do meio e da mesma face (na quina do
+    // bloco os 4 mais perto podem ser todos da outra face; antes o RT era abandonado
+    // ali e a quina ficava com a luz comum: um traco de outra cor).
     [unroll]
-    for (int k = 0; k < 4; k++)
+    for (int k = 0; k < 16; k++)
     {
-        int2 p = pixel + int2((k & 1) ? step.x : 0, (k & 2) ? step.y : 0);
+        int2 o = int2(k & 3, k >> 2) - 1;
+        int2 p = base + o;
         if (any(p < 0) || p.x >= (int)width || p.y >= (int)height)
             continue;
         float4 stored = _BSRtPos.Load(int3(p, 0));
@@ -66,22 +75,28 @@ float ScreenLightAtN(float3 world, float3 normal, out float4 light)
         float error;
         if (hasNormal)
         {
+            if (dot(_BSRtNrm.Load(int3(p, 0)).xyz, normal) < 0.8)
+                continue;
             // Mesmo plano (perpendicular pequeno) e perto o bastante ao longo dele.
             float across = abs(dot(d, normal));
             float along = length(d - normal * dot(d, normal));
-            error = (along < 0.75 + distanceToEye * 0.03) ? across + along * 0.02 : 1e9;
+            error = (along < 1.5 + distanceToEye * 0.06) ? across + along * 0.02 : 1e9;
         }
         else
             error = length(d);
-        if (error < bestError)
-        {
-            bestError = error;
-            best = p;
-        }
+        if (error >= tolerance * (all(o >= 0 && o <= 1) ? 1.0 : 1.5))
+            continue;
+        float4 value = _BSRtLight.Load(int3(p, 0));
+        if (any(isnan(value)) || any(isinf(value)))
+            continue;
+        float2 t = max(1.0 - abs(float2(o) - f), 0.0);
+        float w = all(o >= 0 && o <= 1) ? t.x * t.y + 1e-3 : 1e-4;
+        sum += value * w;
+        weightSum += w;
     }
-    if (best.x < 0)
+    if (weightSum <= 0)
         return 0;
-    light = _BSRtLight.Load(int3(best, 0));
+    light = sum / weightSum;
     if (any(isnan(light)) || any(isinf(light)))
     {
         light = float4(1, 1, 1, 1);

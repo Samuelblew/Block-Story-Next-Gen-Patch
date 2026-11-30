@@ -80,6 +80,14 @@ public sealed class TerrainRenderer : BaseUnityPlugin
 
     private void Awake()
     {
+        // Replicador de blocos: remove a lista de blocos que nao podem ser copiados
+        // fora do Criativo (minerios, spawners, cristais, maquinas...).
+        try { Blocksters.Terrain.chunk.BlockTypes.NonCreativeReplicationBlacklist.Clear(); }
+        catch (System.Exception e) { Logger.LogWarning("Replicador: " + e.Message); }
+        FastTimers.Install(Logger);
+        LevelTweaks.Install(Logger, Config.Bind("Nivel", "XP maximo por nivel", 169,
+            "Teto de XP para subir um nivel (a curva do jogo segue ate esse valor).").Value);
+
         // Instalacao nova: ainda nao existe .cfg. So entao o perfil por hardware vale
         // (quem ja tem o mod configurado nao perde os ajustes).
         bool freshInstall = !System.IO.File.Exists(Config.ConfigFilePath);

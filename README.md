@@ -16,6 +16,13 @@ A graphics overhaul mod for **Block Story** (BepInEx 5, Unity built-in pipeline,
 - All settings in the in-game **ESC > Graphics** menu, in the game's language (Portuguese, English, Spanish); rebindable shortcut keys
 - First run picks settings for your GPU
 
+## Gameplay tweaks
+The mod also removes some of the mobile-style grind from the PC version:
+- **Furnace:** a whole batch smelts in 5 seconds (same fuel and material cost as the original: 1 fuel per item). In multiplayer the server keeps its own timing.
+- **Anvil:** a full repair takes 5 seconds.
+- **Replicator:** can copy any block outside Creative (ores, spawners, crystals, machines...). Double blocks (beds, doors, pistons) still can't be copied.
+- **Levels:** no level 199 cap; XP per level follows the game's curve up to a fixed cap (default 169 XP, the cost of level 20; `XP maximo por nivel` in the `[Nivel]` config section); every level gives 3 skill points. Existing characters receive the missing points once.
+
 ## Requirements
 - Block Story (Steam, Windows)
 - Ray tracing and DLSS need the game on **DirectX 12** (`-force-d3d12` in the Steam launch options) and a ray tracing GPU (NVIDIA RTX 20+ / AMD RX 6000+). DLSS is NVIDIA RTX only. Without them the mod still works.
@@ -35,3 +42,5 @@ Not affiliated with or endorsed by Mindblocks or NVIDIA.
 
 ## Português
 Mod gráfico para **Block Story**. Baixe o zip em [Releases](../../releases) e extraia dentro da pasta do jogo. As opções ficam no menu **ESC > Gráficos**. Ray tracing e DLSS precisam do jogo em DirectX 12 (`-force-d3d12` nas opções de inicialização da Steam) e de uma placa com ray tracing.
+
+Mudanças de jogabilidade: fornalha funde o lote inteiro em 5 s, bigorna conserta em 5 s, o replicador copia qualquer bloco fora do Criativo, e o sistema de nível não tem mais o limite de 199, com teto fixo de XP por nível (padrão 169, o custo do nível 20) e 3 pontos de habilidade por nível.
