@@ -22,6 +22,12 @@ The mod also removes some of the mobile-style grind from the PC version:
 - **Anvil:** a full repair takes 5 seconds.
 - **Replicator:** can copy any block outside Creative (ores, spawners, crystals, machines...). Double blocks (beds, doors, pistons) still can't be copied.
 - **Levels:** no level 199 cap; XP per level follows the game's curve up to a fixed cap (default 169 XP, the cost of level 20; `XP maximo por nivel` in the `[Nivel]` config section); every level gives 3 skill points. Existing characters receive the missing points once.
+- **Water and lava (Minecraft-style):** the original liquids spread with "energy" that every nearby block change reset to full, so a single block could flood an area and was almost impossible to contain. Now:
+  - Still water/lava (world-generated or placed with a bucket) is a **source**. Flowing liquid loses one level per block (water 7 blocks, lava 2 levels per block) and only exists while a source or a fall above feeds it: **block the path and the cut-off part dries up**.
+  - Liquid falls first, then flows toward the nearest drop (up to 4 blocks for water); two adjacent water sources create a new source.
+  - Lava touching water: still lava becomes obsidian, flowing lava becomes stone.
+  - Shallow flowing liquid is drawn at its real height with a sloped surface.
+  - Toggle: `Agua e lava finitas` in the `[Liquidos]` config section. Multiplayer keeps the original behavior. Old floods from the original logic dry up when a block next to them changes.
 
 ## Requirements
 - Block Story (Steam, Windows)
@@ -44,3 +50,5 @@ Not affiliated with or endorsed by Mindblocks or NVIDIA.
 Mod gráfico para **Block Story**. Baixe o zip em [Releases](../../releases) e extraia dentro da pasta do jogo. As opções ficam no menu **ESC > Gráficos**. Ray tracing e DLSS precisam do jogo em DirectX 12 (`-force-d3d12` nas opções de inicialização da Steam) e de uma placa com ray tracing.
 
 Mudanças de jogabilidade: fornalha funde o lote inteiro em 5 s, bigorna conserta em 5 s, o replicador copia qualquer bloco fora do Criativo, e o sistema de nível não tem mais o limite de 199, com teto fixo de XP por nível (padrão 169, o custo do nível 20) e 3 pontos de habilidade por nível.
+
+Água e lava funcionam como no Minecraft: água/lava parada (do mapa ou do balde) é fonte; a corrente perde um nível por bloco e só existe enquanto é alimentada, então tampando o caminho a parte cortada seca. A água desce primeiro, procura o declive mais próximo, e duas fontes vizinhas criam uma fonte nova. Lava parada encostando na água vira obsidiana, e lava corrente vira pedra. A água rasa aparece com a altura real e superfície inclinada. Dá para desligar em `[Liquidos] Agua e lava finitas`; no multiplayer vale a lógica original.

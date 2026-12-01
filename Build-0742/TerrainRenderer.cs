@@ -85,6 +85,9 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         try { Blocksters.Terrain.chunk.BlockTypes.NonCreativeReplicationBlacklist.Clear(); }
         catch (System.Exception e) { Logger.LogWarning("Replicador: " + e.Message); }
         FastTimers.Install(Logger);
+        if (Config.Bind("Liquidos", "Agua e lava finitas", true,
+            "Agua/lava/pantano com volume: escorrem, nivelam e nao se multiplicam. Desligado: logica original do jogo.").Value)
+            FiniteLiquids.Install(Logger);
         LevelTweaks.Install(Logger, Config.Bind("Nivel", "XP maximo por nivel", 169,
             "Teto de XP para subir um nivel (a curva do jogo segue ate esse valor).").Value);
 
