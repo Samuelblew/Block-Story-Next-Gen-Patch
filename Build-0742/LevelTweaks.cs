@@ -8,7 +8,8 @@ using HarmonyLib;
 // - uma vez por personagem, completa os pontos que ele teria com a regra nova.
 internal static class LevelTweaks
 {
-    public const int MaxLevel = 100000;
+    // Calculado por ProgressionRules: o nivel em que a arvore de habilidades fica completa.
+    public static int MaxLevel = 100000;
     public const int PointsPerLevel = 3;
     public static int XpCap = 5000;
     private const string BonusKey = "BSMod Level Points Bonus";

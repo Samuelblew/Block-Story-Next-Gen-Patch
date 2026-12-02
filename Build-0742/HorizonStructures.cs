@@ -41,6 +41,14 @@ internal sealed class HorizonStructures
     private readonly IMapGenerator surfaceMap;
     private readonly IGroundGenerator surfaceGround;
     private readonly System.Action<int, int, int, Block[,,]> placeV2;
+    // Camada fixada nos campos do gerador antes de cada PlaceStructures (as
+    // estruturas de todas as camadas da thread usam a mesma copia do gerador).
+    private readonly object owner;
+    private readonly FieldInfo mapField, groundField, shiftField;
+    private readonly int yadj;
+    private readonly int minSlabV2 = -6, maxSlabV2 = 5;
+    private readonly bool exosphere;
+    private readonly bool layerBand;
 
     public bool Available => flavor != Flavor.None;
     public bool PointQueries => flavor == Flavor.V2;
@@ -48,9 +56,10 @@ internal sealed class HorizonStructures
     public IMapGenerator SurfaceMap => surfaceMap;
     public IGroundGenerator SurfaceGround => surfaceGround;
 
-    public HorizonStructures(IChunkGenerator generator, System.Func<Block, bool> counts)
+    public HorizonStructures(IChunkGenerator generator, System.Func<Block, bool> counts, HorizonBand band = null)
     {
         this.counts = counts;
+        owner = generator;
         var type = generator.GetType();
         foreach (var field in type.GetFields(Any))
         {
@@ -62,10 +71,24 @@ internal sealed class HorizonStructures
             else if (prng == null && value is Prng random)
                 prng = random;
         }
-        surfaceMap = type.GetField("litosphereMapGenerator", Any)?.GetValue(generator) as IMapGenerator;
-        surfaceGround = type.GetField("litosphereGenerator", Any)?.GetValue(generator) as IGroundGenerator;
+        if (band != null && !band.Surface)
+        {
+            // Camada de cima/baixo (ceu, espaco, exosfera, hades): o gerador e o mapa dela.
+            layerBand = true;
+            surfaceMap = Pick(generator, band.MapField, band.Slot) as IMapGenerator;
+            surfaceGround = Pick(generator, band.GroundField, band.Slot) as IGroundGenerator;
+            yadj = band.Yadj;
+            minSlabV2 = band.Low >> 5;
+            maxSlabV2 = (band.High - 1) >> 5;
+            exosphere = band.GroundField == "exosphereGenerator";
+        }
+        else
+        {
+            surfaceMap = type.GetField("litosphereMapGenerator", Any)?.GetValue(generator) as IMapGenerator;
+            surfaceGround = type.GetField("litosphereGenerator", Any)?.GetValue(generator) as IGroundGenerator;
+        }
 
-        if (heightMap != null)
+        if (heightMap != null && !layerBand)
         {
             columnCache = heightMap as SimpleHeightMapV3;
             MethodInfo ground = type.GetMethod("SampleStructureGround", Any);
@@ -78,21 +101,34 @@ internal sealed class HorizonStructures
         {
             // O PlaceStructures do V2 le a camada atual de campos que o generate()
             // ajusta. Esta copia do gerador nunca roda generate(): fixa na superficie.
-            var map = type.GetField("mapGenerator", Any);
-            var ground = type.GetField("groundGenerator", Any);
-            var shift = type.GetField("yadj", Any);
+            mapField = type.GetField("mapGenerator", Any);
+            groundField = type.GetField("groundGenerator", Any);
+            shiftField = type.GetField("yadj", Any);
             MethodInfo place = type.GetMethod("PlaceStructures", Any, null,
                 new[] { typeof(int), typeof(int), typeof(int), typeof(Block[,,]) }, null);
-            if (map != null && ground != null && shift != null && place != null && index != null && prng != null)
+            if (mapField != null && groundField != null && shiftField != null && place != null && index != null && prng != null)
             {
-                map.SetValue(generator, surfaceMap);
-                ground.SetValue(generator, surfaceGround);
-                shift.SetValue(generator, 0);
+                Pin();
                 placeV2 = TryDelegate<System.Action<int, int, int, Block[,,]>>(generator, place);
                 if (placeV2 != null)
                     flavor = Flavor.V2;
             }
         }
+    }
+
+    private static object Pick(object generator, string field, int slot)
+    {
+        object value = field == null ? null : generator.GetType().GetField(field, Any)?.GetValue(generator);
+        if (value is System.Array array)
+            return slot < array.Length ? array.GetValue(slot) : null;
+        return value;
+    }
+
+    private void Pin()
+    {
+        mapField.SetValue(owner, surfaceMap);
+        groundField.SetValue(owner, surfaceGround);
+        shiftField.SetValue(owner, yadj);
     }
 
     private static T TryDelegate<T>(object target, MethodInfo method) where T : class
@@ -164,11 +200,11 @@ internal sealed class HorizonStructures
             low = Mathf.Min(low, h);
             high = Mathf.Max(high, h);
         }
-        // V3: estruturas entre -96 e 160. V2: so a litosfera (-192 a 191).
-        int minSlab = flavor == Flavor.V3 ? -3 : -6;
-        int maxSlab = flavor == Flavor.V3 ? 4 : 5;
-        int first = Mathf.Max(minSlab, Mathf.FloorToInt((low - 48f) / 32f));
-        int last = Mathf.Min(maxSlab, Mathf.FloorToInt((high + 64f) / 32f));
+        // V3: estruturas entre -96 e 160. V2: as fatias da camada (litosfera -192 a 191).
+        int minSlab = flavor == Flavor.V3 ? -3 : minSlabV2;
+        int maxSlab = flavor == Flavor.V3 ? 4 : maxSlabV2;
+        int first = Mathf.Max(minSlab, Mathf.FloorToInt((low + yadj - 48f) / 32f));
+        int last = Mathf.Min(maxSlab, Mathf.FloorToInt((high + yadj + (exosphere ? 96f : 64f)) / 32f));
         Top[] tops = null;
         if (flavor == Flavor.V3)
             columnCache?.BeginColumnCache(x1, z1, 32, 32, 40);
@@ -186,6 +222,7 @@ internal sealed class HorizonStructures
                 }
                 else
                 {
+                    Pin();
                     placeV2(x1, y1, z1, slab);
                 }
                 Collect(slab, y1, ref tops);
@@ -352,9 +389,18 @@ internal sealed class HorizonStructures
         switch (biome)
         {
             case Biome.Cave:
+                return result; // subterraneo
             case Biome.Exosphere:
             case Biome.ExosphereSpaceShips:
-                return result; // subterraneo ou fora da superficie
+            {
+                // Naves: o jogo as poe 20 blocos acima (y1 -= 20 no PlaceStructure).
+                SurfaceProperties probe = area;
+                Block below = surfaceGround.GenerateBlock(px, baseY - 1, pz, ref probe);
+                if (below.data != 5 && below.type != BlockTypes.None)
+                    return result;
+                baseY += 20;
+                break;
+            }
             case Biome.WaterSurface:
             case Biome.LavaSea:
             case Biome.SpaceSwampSeaSurface:
@@ -374,11 +420,12 @@ internal sealed class HorizonStructures
                     return result;
                 break;
             default:
-                SurfaceProperties probe = area;
-                if (!surfaceGround.GenerateBlock(px, baseY - 1, pz, ref probe).IsSolid)
+                SurfaceProperties ground = area;
+                if (!surfaceGround.GenerateBlock(px, baseY - 1, pz, ref ground).IsSolid)
                     return result;
                 break;
         }
+        baseY += yadj;
         var center = new Vector3i(px, baseY, pz);
         Vector3i c0 = structure.StructSpace2ChunkSpace((sbyte)rotation, false, false, center, structure.min);
         Vector3i c1 = structure.StructSpace2ChunkSpace((sbyte)rotation, false, false, center, structure.max - new Vector3i(1, 0, 1));

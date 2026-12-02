@@ -65,6 +65,7 @@ internal sealed class HorizonMesher
         Faces(grid, cell, Face.Top);
         Faces(grid, cell, Face.GroundTop);
         Faces(grid, cell, Face.Underside);
+        Faces(grid, cell, Face.GroundUnder);
         Walls(grid, cell, 1, 0);
         Walls(grid, cell, -1, 0);
         Walls(grid, cell, 0, 1);
@@ -96,7 +97,8 @@ internal sealed class HorizonMesher
         {
             int index = Index(i, k);
             HorizonColumn c = grid[index];
-            if (!c.Has)
+            // Ilhas das camadas de cima variam de altura de verdade: ficam como sao.
+            if (!c.Has || c.Floats)
                 continue;
             int highest = int.MinValue;
             int count = 0;
@@ -131,12 +133,30 @@ internal sealed class HorizonMesher
 
     // ------------------------------------------------------------ faces horizontais
 
-    private enum Face { Top, GroundTop, Underside }
+    private enum Face { Top, GroundTop, Underside, GroundUnder }
 
     // Altura da face, textura, matiz e agua da coluna para o tipo de face; false se
     // a coluna nao tem essa face.
     private static bool FaceOf(HorizonColumn c, Face face, out int y, out short texture, out byte hue, out bool water)
     {
+        return FaceOf(c, face, out y, out texture, out hue, out water, out _, out _);
+    }
+
+    // Profundidade da agua em degraus: exata no raso, larga no fundo (a agua funda
+    // e opaca e as faces se juntam em retangulos grandes, como antes).
+    private static int DepthStep(int depth)
+    {
+        if (depth <= 0) return 0;
+        if (depth <= 12) return depth;
+        if (depth <= 16) return 14;
+        if (depth <= 22) return 19;
+        return HorizonColumn.MaxWaterDepth;
+    }
+
+    private static bool FaceOf(HorizonColumn c, Face face, out int y, out short texture, out byte hue, out bool water, out ushort light, out int depth)
+    {
+        light = c.Light;
+        depth = 0;
         y = 0;
         texture = 0;
         hue = 0;
@@ -150,6 +170,19 @@ internal sealed class HorizonMesher
                 texture = c.Texture;
                 hue = c.Hue;
                 water = !c.Split && (c.Flags & HorizonColumn.Water) != 0;
+                if (water)
+                {
+                    // A face da agua leva o bloco do fundo (a cor da agua o shader
+                    // calcula) e a profundidade. Agua funda: sem fundo visivel.
+                    depth = DepthStep(c.WaterDepth);
+                    if (depth > 0 && depth < HorizonColumn.MaxWaterDepth && c.SeabedTexture >= 0)
+                    {
+                        texture = c.SeabedTexture;
+                        hue = c.SeabedHue;
+                    }
+                    else if (depth > 0)
+                        depth = HorizonColumn.MaxWaterDepth;
+                }
                 return true;
             case Face.GroundTop:
                 if (!c.Split)
@@ -158,6 +191,14 @@ internal sealed class HorizonMesher
                 texture = c.GroundTexture;
                 hue = c.GroundHue;
                 water = (c.Flags & HorizonColumn.GroundWater) != 0;
+                return true;
+            case Face.GroundUnder:
+                // Fundo da ilha flutuante.
+                if (!c.Floats)
+                    return false;
+                y = c.Floor;
+                texture = c.UnderSide;
+                hue = c.UnderSideHue;
                 return true;
             default:
                 if (!c.Split)
@@ -178,42 +219,42 @@ internal sealed class HorizonMesher
             {
                 if (merged[i + k * Size])
                     continue;
-                if (!FaceOf(grid[Index(i, k)], face, out int y, out short texture, out byte hue, out bool water))
+                if (!FaceOf(grid[Index(i, k)], face, out int y, out short texture, out byte hue, out bool water, out ushort light, out int waterDepth))
                     continue;
                 int width = 1;
                 while (i + width < Size && !merged[i + width + k * Size] &&
-                       Same(grid[Index(i + width, k)], face, y, texture, hue, water))
+                       Same(grid[Index(i + width, k)], face, y, texture, hue, water, light, waterDepth))
                     width++;
                 int depth = 1;
-                while (k + depth < Size && RowMatches(grid, face, i, width, k + depth, y, texture, hue, water))
+                while (k + depth < Size && RowMatches(grid, face, i, width, k + depth, y, texture, hue, water, light, waterDepth))
                     depth++;
                 for (int dk = 0; dk < depth; dk++)
                 for (int di = 0; di < width; di++)
                     merged[i + di + (k + dk) * Size] = true;
                 float x0 = i * cell, x1 = (i + width) * cell;
                 float z0 = k * cell, z1 = (k + depth) * cell;
-                Vector2 tile = Tile(texture, hue);
-                if (face == Face.Underside)
+                Vector2 tile = Tile(texture, hue, light);
+                if (face == Face.Underside || face == Face.GroundUnder)
                     Quad(new Vector3(x0, y, z0), new Vector3(x1, y, z0), new Vector3(x1, y, z1), new Vector3(x0, y, z1),
-                        tile, UnderLight);
+                        tile, Lit(UnderLight, light, false));
                 else
                     Quad(new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0),
-                        tile, water ? WaterLight : TopLight);
+                        tile, WithDepth(Lit(water ? WaterLight : TopLight, light, water), waterDepth));
             }
         }
     }
 
-    private static bool Same(HorizonColumn c, Face face, int y, short texture, byte hue, bool water)
+    private static bool Same(HorizonColumn c, Face face, int y, short texture, byte hue, bool water, ushort light, int depth)
     {
-        return FaceOf(c, face, out int cy, out short ct, out byte ch, out bool cw) &&
-               cy == y && ct == texture && ch == hue && cw == water;
+        return FaceOf(c, face, out int cy, out short ct, out byte ch, out bool cw, out ushort cl, out int cd) &&
+               cy == y && ct == texture && ch == hue && cw == water && cl == light && cd == depth;
     }
 
-    private bool RowMatches(HorizonColumn[] grid, Face face, int i, int width, int k, int y, short texture, byte hue, bool water)
+    private bool RowMatches(HorizonColumn[] grid, Face face, int i, int width, int k, int y, short texture, byte hue, bool water, ushort light, int depth)
     {
         for (int di = 0; di < width; di++)
         {
-            if (merged[i + di + k * Size] || !Same(grid[Index(i + di, k)], face, y, texture, hue, water))
+            if (merged[i + di + k * Size] || !Same(grid[Index(i + di, k)], face, y, texture, hue, water, light, depth))
                 return false;
         }
         return true;
@@ -227,6 +268,7 @@ internal sealed class HorizonMesher
     {
         public const int Capacity = 6;
         public int Count;
+        public ushort Light;
         private int y00, y01, y10, y11, y20, y21, y30, y31, y40, y41, y50, y51;
         private short t0, t1, t2, t3, t4, t5;
         private byte h0, h1, h2, h3, h4, h5;
@@ -267,7 +309,7 @@ internal sealed class HorizonMesher
 
         public bool SameAs(Wall other)
         {
-            if (Count != other.Count)
+            if (Count != other.Count || Light != other.Light)
                 return false;
             for (int n = 0; n < Count; n++)
             {
@@ -285,19 +327,33 @@ internal sealed class HorizonMesher
     private static void Subtract(ref Wall wall, int y0, int y1, HorizonColumn n,
         short top, byte topHue, int split, short under, byte underHue)
     {
-        int g = n.Has ? n.GroundTop + 1 : int.MinValue;
-        int b = n.Has && n.Split ? n.Bottom : int.MaxValue;
-        int t = n.Has && n.Split ? n.Top + 1 : int.MaxValue;
-        int from = Mathf.Max(y0, g);
-        if (from >= y1)
-            return;
-        if (b >= y1 || t <= from)
+        if (!n.Has)
         {
-            Piece(ref wall, from, y1, top, topHue, split, under, underHue);
+            Piece(ref wall, y0, y1, top, topHue, split, under, underHue);
             return;
         }
-        Piece(ref wall, from, Mathf.Min(b, y1), top, topHue, split, under, underHue);
-        Piece(ref wall, Mathf.Max(t, from), y1, top, topHue, split, under, underHue);
+        // O que a vizinha ocupa: o chao [fundo, g) (sem fundo, desce ao infinito) e o
+        // trecho de cima [b, t).
+        int gLow = n.Floats ? n.Floor : int.MinValue;
+        int g = n.GroundTop + 1;
+        int b = n.Split ? n.Bottom : int.MaxValue;
+        int t = n.Split ? n.Top + 1 : int.MaxValue;
+        int cur = y0;
+        Occupied(ref wall, ref cur, y1, gLow, g, top, topHue, split, under, underHue);
+        Occupied(ref wall, ref cur, y1, b, t, top, topHue, split, under, underHue);
+        if (cur < y1)
+            Piece(ref wall, cur, y1, top, topHue, split, under, underHue);
+    }
+
+    // Emite o pedaco livre antes do intervalo ocupado [s, e) e avanca cur para depois dele.
+    private static void Occupied(ref Wall wall, ref int cur, int y1, int s, int e,
+        short top, byte topHue, int split, short under, byte underHue)
+    {
+        if (cur >= y1 || e <= cur || s >= e)
+            return;
+        if (s > cur)
+            Piece(ref wall, cur, Mathf.Min(s, y1), top, topHue, split, under, underHue);
+        cur = Mathf.Max(cur, e);
     }
 
     private static void Piece(ref Wall wall, int y0, int y1, short top, byte topHue, int split, short under, byte underHue)
@@ -320,7 +376,7 @@ internal sealed class HorizonMesher
 
     private static Wall WallOf(HorizonColumn c, HorizonColumn n, bool border, int cell)
     {
-        var wall = new Wall();
+        var wall = new Wall { Light = c.Light };
         if (!c.Has)
             return wall;
         // Trecho de baixo: sem fundo. Vizinha vazia: desce duas celulas. Na borda
@@ -336,9 +392,9 @@ internal sealed class HorizonMesher
         // Em celulas de 16+ blocos a faixa de 1 bloco no alto nao aparece; a parede
         // toda usa o bloco de baixo e mescla melhor.
         int split = cell >= 16 ? groundTop : groundTop - 1;
-        int floor = n.Has ? int.MinValue / 4 : groundTop - cell * 2;
+        int floor = c.Floats ? c.Floor : n.Has ? int.MinValue / 4 : groundTop - cell * 2;
         Subtract(ref wall, floor, groundTop, n, groundSide, groundHue, split, c.UnderSide, underHue);
-        if (border && n.Has)
+        if (border && n.Has && !c.Floats)
         {
             // Saia: com a textura e a luz da face de cima (marcada no bit alto do
             // matiz), para que, vista por uma fresta entre secoes, se misture ao chao
@@ -402,7 +458,8 @@ internal sealed class HorizonMesher
                 light = water ? WaterLight : TopLight;
             else
                 light = water ? WaterSide(dx, dz) : wallLight;
-            Vector2 tile = Tile(texture, hue & 63);
+            Vector2 tile = Tile(texture, hue & 63, wall.Light);
+            light = Lit(light, wall.Light, water);
             if (dx != 0)
             {
                 float x = (dx > 0 ? row + 1 : row) * cell;
@@ -464,12 +521,32 @@ internal sealed class HorizonMesher
     }
 
     // uv.y = tile empacotado como no terreno + atlas * 1024 (o shader separa).
-    private static Vector2 Tile(int texture, int hue)
+    // uv.x = matiz (fracao, 12 bits, como no terreno) + luz RGB do ar na parte
+    // inteira (3 bits por canal: R << 6 | G << 3 | B). Cabe exato no float.
+    private static Vector2 Tile(int texture, int hue, ushort light)
     {
         int atlas = texture >> HorizonSampler.AtlasShift;
         texture &= (1 << HorizonSampler.AtlasShift) - 1;
         int packed = ((texture & 7) << 5) | (texture >> 3);
-        return new Vector2(RgbEnc[hue & 63] * (1f / 4096f), packed + atlas * 1024);
+        int r = (light >> 13) & 7, g = (light >> 9) & 7, b = (light >> 5) & 7;
+        return new Vector2((r << 6 | g << 3 | b) + RgbEnc[hue & 63] * (1f / 4096f), packed + atlas * 1024);
+    }
+
+    // Face de cima da agua (normal x = 0): a fracao do canal vermelho leva a
+    // profundidade (0 = desconhecida, 1..63). O FaceNormal so usa a parte inteira.
+    private static Color32 WithDepth(Color32 face, int depth)
+    {
+        if (depth <= 0)
+            return face;
+        face.r = Byte((1f + Mathf.Min(depth, 63) / 64f) / 4f);
+        return face;
+    }
+
+    // Alfa da cor: bit 7 agua, bits 3-6 luz do ceu do ar (0..15).
+    private static Color32 Lit(Color32 face, ushort light, bool water)
+    {
+        face.a = (byte)((water ? 128 : 0) | ((light & 15) << 3));
+        return face;
     }
 
     // Mesmo empacotamento do terreno: normal inteira + luz embutida na fracao.

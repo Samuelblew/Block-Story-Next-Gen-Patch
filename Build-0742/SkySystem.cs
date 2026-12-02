@@ -11,6 +11,9 @@ internal sealed class SkySystem
     private static readonly int SkySunId = Shader.PropertyToID("_BSSkySun");
     private static readonly int SkyMoonId = Shader.PropertyToID("_BSSkyMoon");
     private static readonly int SkyStarsId = Shader.PropertyToID("_BSSkyStars");
+    private static readonly int SkySpaceId = Shader.PropertyToID("_BSSkySpace");
+    private static readonly int SkySpaceColorId = Shader.PropertyToID("_BSSkySpaceColor");
+    private bool reportedSpace;
     private static readonly int LayerId = Shader.PropertyToID("_BSCloudLayer");
     private static readonly int WindId = Shader.PropertyToID("_BSCloudWind");
     private static readonly int InvViewProjId = Shader.PropertyToID("_BSCloudInvViewProj");
@@ -43,6 +46,33 @@ internal sealed class SkySystem
     public float CloudBase { get; set; } = 150f;
     public float CloudThickness { get; set; } = 100f;
     public bool CloudsOn { get; set; } = true;
+    public float SpaceSunElevation { get; set; } = 50f;
+
+    // A spaceLight do jogo fica a pino. Inclinada, da luz nas paredes e sombra com
+    // direcao. O jogo nunca gira essa luz; a rotacao original volta no Restore.
+    private Light tiltedSpace;
+    private Quaternion spaceOriginal;
+
+    private void TiltSpaceSun(Light space)
+    {
+        if (space == null)
+            return;
+        if (tiltedSpace != space)
+        {
+            RestoreSpaceSun();
+            tiltedSpace = space;
+            spaceOriginal = space.transform.localRotation;
+        }
+        float elevation = Mathf.Clamp(SpaceSunElevation, 5f, 90f);
+        space.transform.localRotation = elevation >= 89.9f ? spaceOriginal : Quaternion.Euler(elevation, 35f, 0f);
+    }
+
+    private void RestoreSpaceSun()
+    {
+        if (tiltedSpace != null)
+            tiltedSpace.transform.localRotation = spaceOriginal;
+        tiltedSpace = null;
+    }
 
     public SkySystem(Shader sky, Shader clouds, System.Action<string> log)
     {
@@ -97,6 +127,22 @@ internal sealed class SkySystem
         Shader.SetGlobalVector(SkySunId, new Vector4(sunDir.x, sunDir.y, sunDir.z, 1f));
         Shader.SetGlobalVector(SkyMoonId, new Vector4(moonDir.x, moonDir.y, moonDir.z, phase));
         Shader.SetGlobalVector(SkyStarsId, new Vector4(-time * Mathf.PI * 2f, 1.15f, 1f, 0f));
+        // Espaco: o sol de la e a spaceLight do jogo (fixa, sem ciclo de dia).
+        Light space = day.spaceLight;
+        TiltSpaceSun(space);
+        if (space != null && space.isActiveAndEnabled && space.intensity > 0.001f)
+        {
+            Vector3 spaceDir = -space.transform.forward;
+            Shader.SetGlobalVector(SkySpaceId, new Vector4(spaceDir.x, spaceDir.y, spaceDir.z, Mathf.Clamp01(space.intensity)));
+            Shader.SetGlobalColor(SkySpaceColorId, space.color);
+            if (!reportedSpace)
+            {
+                reportedSpace = true;
+                log?.Invoke("Ceu do espaco: sol na direcao " + spaceDir.ToString("F2") + ", cor " + space.color + ".");
+            }
+        }
+        else
+            Shader.SetGlobalVector(SkySpaceId, Vector4.zero);
 
         // 2. Nuvens: clima do jogo.
         var weather = day.weather;
@@ -345,6 +391,8 @@ internal sealed class SkySystem
     public void Restore()
     {
         RestoreSkyMaterial();
+        RestoreSpaceSun();
+        Shader.SetGlobalVector(SkySpaceId, Vector4.zero);
         if (gameCloudRenderers != null)
             foreach (var r in gameCloudRenderers)
                 if (r != null)

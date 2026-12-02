@@ -398,6 +398,31 @@ internal sealed class ColumnEdits
     }
 
     // Maior y editado com um bloco que nao e ar, ou int.MinValue.
+    // Mais alto bloco colocado com y em [low, high).
+    public int HighestPlaced(int lx, int lz, int low, int high)
+    {
+        var parts = Parts;
+        for (int i = parts.Length - 1; i >= 0; i--)
+        {
+            int y0 = parts[i].Y0;
+            if (y0 >= high || y0 + 32 <= low)
+                continue;
+            for (int ly = 31; ly >= 0; ly--)
+            {
+                int y = y0 + ly;
+                if (y >= high || y < low)
+                    continue;
+                Block block = parts[i].At(ly + (lz << 5) + (lx << 10));
+                if (block.id == BlockTypes.Unknown.id)
+                    continue;
+                BlockType type = block.type;
+                if (type != null && !type.air && type.visible)
+                    return y;
+            }
+        }
+        return int.MinValue;
+    }
+
     public int HighestPlaced(int lx, int lz)
     {
         var parts = Parts;

@@ -8,6 +8,7 @@ public static class BuildTerrainBundle
     {
         const string directory = "BuiltBundles";
         Directory.CreateDirectory(directory);
+        BuildMobs.PrepareAll();
         var definitions = new[]
         {
             new AssetBundleBuild
@@ -18,9 +19,15 @@ public static class BuildTerrainBundle
                     "Assets/OpaqueTerrain.shader", "Assets/Horizon.shader", "Assets/Leaves.shader", "Assets/Grass.shader",
                     "Assets/Glass.shader", "Assets/TerrainBloom.shader", "Assets/WaterSurface.shader",
                     "Assets/Model.shader", "Assets/ModelTransparent.shader", "Assets/Character.shader", "Assets/Sky.shader", "Assets/Clouds.shader", "Assets/GrassBlades.shader",
-                    "Assets/MotionVectors.shader", "Assets/PathTrace.compute",
+                    "Assets/MotionVectors.shader", "Assets/ItemDrop.shader", "Assets/PathTrace.compute",
                     "Assets/ScreenLight.compute", "Assets/RtTrace.compute", "Assets/GrassBlades.compute", "Assets/GrassBladesRT.compute"
                 }
+            },
+            // Mobs proprios (arte sobre mobs do jogo); ver BuildMobs.
+            new AssetBundleBuild
+            {
+                assetBundleName = "blockstory-mobs",
+                assetNames = new[] { BuildMobs.SpiffoPrefab, BuildMobs.SpiffoIcon }
             }
         };
         var result = BuildPipeline.BuildAssetBundles(directory, definitions,

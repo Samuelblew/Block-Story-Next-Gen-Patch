@@ -33,6 +33,18 @@ void CharacterClip(float2 pixel, half texAlpha)
     }
 }
 #endif
+#if defined(BS_TOON)
+// Toon dos mobs proprios: o grafo "Toon Dinamico" do Blender do artista. UMA luz (a
+// principal do jogo, com a sombra dela). Normal falsa = esfera a partir da caixa da malha
+// (Generated - 0.5), guardada na tangente para girar com os ossos. Sem especular e sem
+// borda: no grafo, o brilho nao e alcancado com o sol da cena e a borda tem mascara 0.
+float _ToonStepMin, _ToonStepMax;
+float4 _ToonShadowTint;
+float _ToonShadowStrength, _ToonSaturation, _ToonShadowLightTint, _ToonLightPower;
+float _ToonMinLevel, _ToonLocalPower;
+float4 _ToonNightTint;
+float _BSUnlit;
+#endif
 
 float3 SafeModelNormal(float3 direction)
 {
@@ -47,6 +59,9 @@ struct ModelAttributes
     float3 normal : NORMAL;
     float2 uv : TEXCOORD0;
     float4 color : COLOR;
+    #if defined(BS_TOON)
+    float4 tangent : TANGENT;
+    #endif
 };
 
 struct ModelVaryings
@@ -58,6 +73,9 @@ struct ModelVaryings
     float3 tint : TEXCOORD3;
     LIGHTING_COORDS(4, 5)
     UNITY_FOG_COORDS(6)
+    #if defined(BS_TOON)
+    float3 sphere : TEXCOORD7;
+    #endif
 };
 
 ModelVaryings ModelVert(ModelAttributes v)
@@ -68,6 +86,9 @@ ModelVaryings ModelVert(ModelAttributes v)
     o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
     o.uv = TRANSFORM_TEX(v.uv, _MainTex);
     o.normal = UnityObjectToWorldNormal(v.normal);
+    #if defined(BS_TOON)
+    o.sphere = UnityObjectToWorldDir(v.tangent.xyz);
+    #endif
     #if defined(BS_CHARACTER)
     o.tint = max(_Color.rgb, 0.04);
     #else
@@ -90,6 +111,61 @@ fixed4 ModelFragBase(ModelVaryings i) : SV_Target
     #endif
     half3 normal = SafeModelNormal(i.normal);
     half3 albedo = color.rgb * i.tint;
+    #if defined(BS_TOON)
+    {
+        float3 key = _BSSkyLight.xyz;
+        half3 direction = dot(key, key) > 1e-4 ? SafeModelNormal(key) : SafeModelNormal(UnityWorldSpaceLightDir(i.world));
+        half strength = saturate(abs(_BSSkyLight.w));
+        half3 lightColor = TerrainKeyColor(direction, _LightColor0.rgb) * (half)_ToonLightPower;
+        half3 lum = half3(0.2126h, 0.7152h, 0.0722h);
+        // Noite: nunca abaixo de _ToonMinLevel (25% mais escuro) e com o azul da noite.
+        half rawLevel = saturate(dot(lightColor, lum));
+        half night = 1.0h - smoothstep(0.2h, 0.7h, rawLevel);
+        half level = max(rawLevel, (half)_ToonMinLevel);
+        half3 nightTint = lerp(half3(1, 1, 1), (half3)_ToonNightTint.rgb, night);
+        // Luz do lugar (_Color do jogo), suavizada: "level" ja escurece a noite.
+        half3 place = pow((half3)max(i.tint, 0.04), 0.65h);
+        if (_BSUnlit > 0.5)
+        {
+            fixed4 flat = fixed4(lerp(color.rgb * place * level * nightTint, _ThunderColor.rgb, _ThunderColor.a), 1);
+            UNITY_APPLY_FOG(i.fogCoord, flat);
+            return flat;
+        }
+        half shadowed = 1.0h;
+        #if defined(DIRECTIONAL) || defined(DIRECTIONAL_COOKIE)
+        UNITY_LIGHT_ATTENUATION(attenuation, i, i.world);
+        shadowed = attenuation;
+        #endif
+        shadowed *= (half)CloudShadow(i.world, direction);
+        half ndl = saturate(dot(SafeModelNormal(i.sphere), direction));
+        half lit = saturate((ndl * shadowed * strength - _ToonStepMin) / max(_ToonStepMax - _ToonStepMin, 1e-3));
+        // A luz so da o tom, sem mudar o brilho ("Tint Keep Value").
+        half3 chroma = lightColor / max(max(lightColor.r, max(lightColor.g, lightColor.b)), 1e-3h);
+        chroma = 1.0h - (1.0h - chroma) * (half)_ToonSaturation;
+        chroma = lerp(chroma, (half3)_ToonNightTint.rgb, night);
+        half3 soft = lerp(half3(1, 1, 1), chroma, max((half)_ToonShadowLightTint, night));
+        // Cor do artista sem a luz do lugar (_Color): o toon soma um minimo fixo de luz, que num
+        // corpo ja escurecido virava um cinza chapado. A luz do lugar entra no fim, multiplicando.
+        half3 base = GammaToLinearSpace(color.rgb);
+        half3 lightSide = base * chroma / max(dot(chroma, lum), 0.05h) + chroma * 0.015h;
+        half3 darkSide = base * lerp(half3(1, 1, 1), (half3)_ToonShadowTint.rgb, (half)_ToonShadowStrength)
+            * soft / max(dot(soft, lum), 0.05h) + chroma * 0.002h;
+        half3 toon = LinearToGammaSpace(saturate(lerp(darkSide, lightSide, lit))) * level * place;
+        // Cor do cenario (lava, cristais, luz rebatida): so quando a luz principal e fraca,
+        // para nao mexer no visual do dia.
+        if (night > 0.01h)
+        {
+            float4 screen;
+            half rayWeight = ScreenLightAt(i.world, screen) * (ScreenLightMode() == BS_SCREEN_RAYS ? 1.0h : 0.0h);
+            half occlusion;
+            half3 local = lerp(DiffuseBounce(i.world, normal, occlusion), (half3)max(screen.rgb, 0), rayWeight);
+            toon += albedo * (local / (1.0h + local)) * night * (half)_ToonLocalPower;
+        }
+        fixed4 toonOut = fixed4(lerp(toon, _ThunderColor.rgb, _ThunderColor.a), 1);
+        UNITY_APPLY_FOG(i.fogCoord, toonOut);
+        return toonOut;
+    }
+    #endif
     // Passe de luz de tela (raios ou raster), como no terreno.
     float4 screen;
     float screenWeight = ScreenLightAt(i.world, screen);
@@ -188,6 +264,13 @@ fixed4 ModelFragAdd(ModelVaryings i) : SV_Target
     half3 albedo = color.rgb * i.tint;
     half3 direction = SafeModelNormal(UnityWorldSpaceLightDir(i.world));
     half diffuse = saturate(dot(normal, direction));
+    #if defined(BS_TOON)
+    // Tochas e luzes do cenario: em degrau, so quando a luz principal e fraca (noite).
+    half toonNight = _BSSkyLight.w < 0 ? 1.0h : 1.0h - saturate(_BSSkyLight.w);
+    if (_BSUnlit > 0.5 || toonNight < 0.01h)
+        return 0;
+    diffuse = smoothstep(0.1h, 0.16h, dot(SafeModelNormal(i.sphere), direction)) * toonNight * (half)_ToonLocalPower;
+    #endif
     UNITY_LIGHT_ATTENUATION(attenuation, i, i.world);
     #if defined(POINT) || defined(SPOT)
     {

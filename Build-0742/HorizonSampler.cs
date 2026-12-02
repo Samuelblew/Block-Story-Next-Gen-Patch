@@ -15,8 +15,10 @@ internal struct HorizonColumn
     public const byte Structure = 8;
     public const byte Gap = 16;        // ha trecho de cima separado do chao
     public const byte GroundWater = 32; // com vao: o chao e agua
+    public const byte Floating = 64;   // chao com fundo (ilha das camadas de cima): solido em [Floor, GroundTop]
 
     public short Top;
+    public short Floor;
     public short Bottom;
     public short Ground;
     public short Texture;
@@ -32,9 +34,28 @@ internal struct HorizonColumn
     public short UnderSide;
     public byte UnderSideHue;
     public byte Flags;
+    // Luz do ar acima da coluna, como o terreno real recebe do bloco em frente a
+    // face: R, G, B e ceu (S), 4 bits cada (R << 12 | G << 8 | B << 4 | S). O ar
+    // de cada camada tem a sua: terra ceu 15, espaco-1/2 ceu 4 (lua), hades sem
+    // ceu e luz vermelha, espaco-3/4 colorida.
+    public ushort Light;
+    // Agua no topo (sem vao): profundidade ate o fundo (1..MaxWaterDepth, 0 =
+    // desconhecida) e o bloco do fundo, para o shader fazer a mesma refracao da
+    // agua perto (fundo atenuado pela espessura), como o DH translucido do Bliss.
+    public byte WaterDepth;
+    public short SeabedTexture;
+    public byte SeabedHue;
+
+    public const int MaxWaterDepth = 40;
+    public const ushort OpenSky = 15;
+    public bool WaterTop => (Flags & Water) != 0 && (Flags & Gap) == 0;
+
+    public static ushort PackLight(BlockLight light) =>
+        (ushort)(((light.R & 15) << 12) | ((light.G & 15) << 8) | ((light.B & 15) << 4) | (light.S & 15));
 
     public bool Has => (Flags & Present) != 0;
     public bool Split => (Flags & Gap) != 0;
+    public bool Floats => (Flags & Floating) != 0;
     // Topo do trecho de baixo (o proprio topo quando nao ha vao).
     public int GroundTop => Split ? Ground : Top;
 }
@@ -153,27 +174,34 @@ internal sealed class HorizonSampler
         if (!Probe(x, z, canopyMode, level, out int y, out Block block))
             return default;
 
-        var column = new HorizonColumn { Top = Clamp(y), Flags = HorizonColumn.Present };
+        var column = new HorizonColumn { Top = Clamp(y), Flags = HorizonColumn.Present, Light = HorizonColumn.OpenSky };
         byte kind = Kind(block);
         if (kind == KindLeaves && !canopyMode &&
             Underside(x, z, y, out int under, out int groundY, out Block groundBlock))
         {
             // Copa com ar embaixo: chao primeiro, copa como trecho de cima.
             column.Top = Clamp(groundY);
-            if (Kind(groundBlock) == KindLiquid)
+            if (IsWater(groundBlock))
                 column.Flags |= HorizonColumn.Water;
             Paint(groundBlock, ref column);
+            column.Light = WithGlow(column.Light, groundBlock);
             Subsurface(x, z, groundY, ref column);
             Raise(ref column, y, under, block, HorizonColumn.Canopy);
         }
         else
         {
-            if (kind == KindLiquid)
+            // So a agua comum usa o modelo de agua; lava, acido e pantano sao
+            // blocos do material transparente, com textura propria (e brilho).
+            bool water = IsWater(block);
+            if (water)
                 column.Flags |= HorizonColumn.Water;
             else if (kind == KindLeaves)
                 column.Flags |= HorizonColumn.Canopy;
             Paint(block, ref column);
+            column.Light = WithGlow(column.Light, block);
             Subsurface(x, z, y, ref column);
+            if (water)
+                Seabed(x, z, y, ref column);
         }
 
         if (layered)
@@ -233,7 +261,8 @@ internal sealed class HorizonSampler
         y = ceiling;
         if (edits != null)
         {
-            int placed = edits.HighestPlaced(lx, lz);
+            // V2: so as edicoes da propria litosfera (construcao no ceu e outra camada).
+            int placed = layered ? edits.HighestPlaced(lx, lz, int.MinValue, LitosphereTop) : edits.HighestPlaced(lx, lz);
             if (placed > y)
                 y = placed;
         }
@@ -394,6 +423,30 @@ internal sealed class HorizonSampler
     // solido ali (saliencia fina, agua), a parede usa o lado do proprio topo.
     private const int SubsurfaceDepth = 4;
 
+    // Fundo debaixo da agua do topo: desce pela agua (e plantas submersas) ate o
+    // primeiro solido. Alem de MaxWaterDepth a agua e opaca de qualquer jeito.
+    private void Seabed(int x, int z, int top, ref HorizonColumn column)
+    {
+        ColumnEdits edits = EditsAt(x, z);
+        if (x != contextX || z != contextZ)
+            Prepare(x, z, false);
+        column.WaterDepth = (byte)HorizonColumn.MaxWaterDepth;
+        column.SeabedTexture = -1;
+        for (int d = 1; d <= HorizonColumn.MaxWaterDepth; d++)
+        {
+            Block below = At(edits, x, top - d, z, x & 31, z & 31);
+            byte kind = Kind(below);
+            if (kind == KindLiquid || kind == KindSubmerged || kind == KindEmpty)
+                continue;
+            var probe = new HorizonColumn();
+            Paint(below, ref probe);
+            column.WaterDepth = (byte)d;
+            column.SeabedTexture = probe.Texture;
+            column.SeabedHue = probe.Hue;
+            return;
+        }
+    }
+
     private void Subsurface(int x, int z, int top, ref HorizonColumn column)
     {
         column.UnderSide = column.SideTexture;
@@ -417,7 +470,7 @@ internal sealed class HorizonSampler
 
     // Coloca um trecho [bottom, top] sobre o chao da coluna. Se ha ar entre os
     // dois, vira trecho de cima; senao, o topo da coluna simplesmente sobe.
-    private void Raise(ref HorizonColumn column, int top, int bottom, Block block, byte flags)
+    internal static void Raise(ref HorizonColumn column, int top, int bottom, Block block, byte flags)
     {
         int ground = column.GroundTop;
         if (top <= column.Top)
@@ -700,6 +753,43 @@ internal sealed class HorizonSampler
         }
         return fallback;
     }
+
+    public const int LitosphereTop = 192;
+
+    // Para o amostrador das outras camadas (HorizonBands).
+    internal static bool SolidTop(Block block)
+    {
+        byte kind = Kind(block);
+        return Solid(kind, false) && kind != KindSubmerged;
+    }
+
+    internal static bool IsLiquid(Block block) => Kind(block) == KindLiquid;
+
+    // Agua comum: a unica desenhada pelo shader de agua (submesh 1). Lava, acido e
+    // pantano vao no material transparente com a propria textura.
+    internal static bool IsWater(Block block)
+    {
+        BlockType type = block.type;
+        return type != null && type.liquid && (type is WaterBlock || block.id == BlockTypes.Water.id);
+    }
+
+    // Bloco que emite luz no topo (lava vermelha, acido verde): o ar em volta recebe
+    // a luz dele menos 1, como o jogo espalha. Soma ao RGB da luz do ar.
+    internal static ushort WithGlow(ushort air, Block top)
+    {
+        BlockType type = top.type;
+        if (type == null)
+            return air;
+        BlockLight glow = type.getLight(top.data);
+        int r = System.Math.Max((air >> 12) & 15, glow.R - 1);
+        int g = System.Math.Max((air >> 8) & 15, glow.G - 1);
+        int b = System.Math.Max((air >> 4) & 15, glow.B - 1);
+        return (ushort)((r << 12) | (g << 8) | (b << 4) | (air & 15));
+    }
+    internal static bool IsGround(Block block) => Kind(block) == KindGround;
+    internal static bool IsLeaves(Block block) => Kind(block) == KindLeaves;
+    internal static bool StructureCounts(Block block) => Solid(Kind(block), false);
+    internal static void PaintColumn(Block block, ref HorizonColumn column) => Paint(block, ref column);
 
     private static bool Solid(byte kind, bool canopyMode)
     {

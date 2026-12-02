@@ -9,7 +9,7 @@ internal sealed class HorizonCache
 {
     private const int Magic = 0x5A485342; // "BSHZ"
     // 3: arvores nos niveis grossos e estruturas do gerador.
-    private const int Version = 8; // 8: lado de baixo da parede (pedra sob a grama), agua no atlas opaco
+    private const int Version = 11; // 11: so agua comum usa o modelo de agua; lava/acido/pantano com textura e brilho. // 10: fundo debaixo da agua (refracao); 9: luz do ar acima da coluna
 
     private readonly string root;
     private readonly byte[] gameVersion;
@@ -65,6 +65,15 @@ internal sealed class HorizonCache
                         grid[i].SideHue = body.ReadByte();
                         grid[i].UnderSide = body.ReadInt16();
                         grid[i].UnderSideHue = body.ReadByte();
+                        grid[i].Light = body.ReadUInt16();
+                        if (grid[i].WaterTop)
+                        {
+                            grid[i].WaterDepth = body.ReadByte();
+                            grid[i].SeabedTexture = body.ReadInt16();
+                            grid[i].SeabedHue = body.ReadByte();
+                        }
+                        if (grid[i].Floats)
+                            grid[i].Floor = body.ReadInt16();
                         if (!grid[i].Split)
                             continue;
                         grid[i].Bottom = body.ReadInt16();
@@ -120,6 +129,15 @@ internal sealed class HorizonCache
                         body.Write(column.SideHue);
                         body.Write(column.UnderSide);
                         body.Write(column.UnderSideHue);
+                        body.Write(column.Light);
+                        if (column.WaterTop)
+                        {
+                            body.Write(column.WaterDepth);
+                            body.Write(column.SeabedTexture);
+                            body.Write(column.SeabedHue);
+                        }
+                        if (column.Floats)
+                            body.Write(column.Floor);
                         if (!column.Split)
                             continue;
                         body.Write(column.Bottom);

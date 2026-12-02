@@ -105,6 +105,70 @@
                 return albedo * (lit * 1.3 + 0.025) * edge;
             }
 
+            // ------------------------------------------------------------------
+            // Ceu do espaco: sem ar. O sol e a luz fixa do espaco (spaceLight), sem
+            // dispersao: disco nitido com coroa. Estrelas em toda volta (tambem
+            // abaixo do horizonte, as ilhas flutuam no vazio), faixa da galaxia com
+            // nebulosa e a lua iluminada por esse sol.
+            float3 StarDir(float3 dir)
+            {
+                float a = _BSSkyStars.x;
+                float c = cos(a), s = sin(a);
+                return float3(dir.x, c * dir.y - s * dir.z, s * dir.y + c * dir.z);
+            }
+
+            float Nebula(float3 d)
+            {
+                float n = CloudValue3(d * 3.0) * 0.5 + CloudValue3(d * 7.0 + 11.0) * 0.3 + CloudValue3(d * 17.0 + 5.0) * 0.2;
+                return n;
+            }
+
+            float3 SpaceMoon(float3 dir, float3 moonDir, float3 sunDir)
+            {
+                const float radius = 0.03;
+                float3 axisX = normalize(cross(float3(0, 1, 0.001), moonDir));
+                float3 axisY = cross(moonDir, axisX);
+                float2 uv = float2(dot(dir, axisX), dot(dir, axisY)) / radius;
+                float r2 = dot(uv, uv);
+                if (dot(dir, moonDir) <= 0 || r2 > 1.0)
+                    return 0;
+                // Normal da esfera em mundo (o lado visivel olha para a camera).
+                float3 n = axisX * uv.x + axisY * uv.y - moonDir * sqrt(1.0 - r2);
+                float lit = saturate(dot(n, sunDir) * 3.0 + 0.02);
+                float mare = CloudValue2(uv * 2.6 + 3.0) * 0.6 + CloudValue2(uv * 6.0) * 0.4;
+                float3 albedo = lerp(float3(0.5, 0.51, 0.55), float3(0.9, 0.9, 0.88), smoothstep(0.35, 0.65, mare));
+                return albedo * (lit * 1.4 + 0.015) * smoothstep(1.0, 0.94, r2);
+            }
+
+            float3 SpaceSky(float3 dir, float3 moonDir)
+            {
+                float3 d = StarDir(dir);
+                // Faixa da galaxia: um plano inclinado, mais denso e com nebulosa.
+                float3 plane = normalize(float3(0.35, 0.82, 0.45));
+                float across = dot(d, plane);
+                float band = exp(-across * across * 18.0);
+                float cloud = Nebula(d);
+                float dust = smoothstep(0.42, 0.75, cloud);
+                float3 nebulaColor = lerp(float3(0.10, 0.05, 0.16), float3(0.05, 0.10, 0.18), smoothstep(0.3, 0.7, Nebula(d * 0.7 + 3.0)));
+                float3 color = float3(0.0012, 0.001, 0.003);
+                color += nebulaColor * band * (0.25 + dust * 0.75) * 0.22;
+                // Poeira escura cortando a faixa.
+                color *= 1.0 - band * smoothstep(0.55, 0.8, Nebula(d * 2.3 + 7.0)) * 0.6;
+                color += Stars(dir) * (1.3 + band * 1.2);
+
+                float3 sunDir = normalize(_BSSkySpace.xyz);
+                float sunOn = saturate(_BSSkySpace.w * 4.0);
+                float3 tint = max(_BSSkySpaceColor.rgb, 0.0001);
+                tint /= max(max(tint.r, tint.g), tint.b);
+                float mu = dot(dir, sunDir);
+                float disc = smoothstep(0.99985, 0.99993, mu);
+                float corona = pow(saturate(mu), 3000.0) * 3.0 + pow(saturate(mu), 300.0) * 0.35
+                    + pow(saturate(mu), 40.0) * 0.04 + pow(saturate(mu), 6.0) * 0.012;
+                color += (disc * 8.0 + corona) * lerp(float3(1.0, 0.97, 0.92), tint, 0.35) * sunOn;
+                color += SpaceMoon(dir, moonDir, sunOn > 0.01 ? sunDir : normalize(_BSSkySun.xyz));
+                return color;
+            }
+
             float4 Frag(Varyings i) : SV_Target
             {
                 float3 dir = normalize(i.world - _WorldSpaceCameraPos);
@@ -149,11 +213,10 @@
                 float band = exp(-max(dir.y, 0) * 14.0) * 0.45;
                 color = lerp(color, _FogColor.rgb, band * (1.0 - below));
 
-                // Espaco: o ar some, ficam as estrelas.
+                // Espaco: ceu proprio (sem ar, sol da spaceLight), em toda a volta.
                 float space = saturate(_SpaceTransition);
-                float3 spaceColor = Stars(dir) * 1.4 + float3(0.004, 0.003, 0.01);
-                spaceColor += sunTransmit * 0 + disc * float3(4, 3.8, 3.4);
-                color = lerp(color, spaceColor + moon, space);
+                if (space > 0.001)
+                    color = lerp(color, SpaceSky(dir, moonDir), space);
 
                 // Caverna e debaixo d'agua: como o jogo.
                 color = lerp(color, _DepthHue.rgb, saturate(_DepthHue.a));

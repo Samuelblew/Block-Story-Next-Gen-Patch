@@ -1,0 +1,7956 @@
+{
+ "_leia": "Valores base. O mod aplica mobs/itens ao carregar o mundo; tiers/metas sao do simulador.",
+ "tiers": {
+  "AlchemistShip": 3,
+  "Amberjack": 1,
+  "Ammonite": 2,
+  "Ashkore": 3,
+  "BabyBear": 1,
+  "BabyBearGrizzly": 1,
+  "BabyBearPolar": 1,
+  "BabyDeer": 1,
+  "BabyGoblin": 1,
+  "BabyHorse": 1,
+  "BabyHorseOld": 1,
+  "Barlog": 2,
+  "Basilisk": 2,
+  "Bear": 2,
+  "BearGrizzly": 2,
+  "BearPolar": 2,
+  "Beluga": 2,
+  "BigHugo": 2,
+  "BigWorm": 2,
+  "Bird": 2,
+  "BlackSheep": 2,
+  "BobCat": 2,
+  "Bull": 2,
+  "Bulm": 3,
+  "Butterfly": 2,
+  "CaveScorpion": 5,
+  "Chicken": 2,
+  "Chupacabra": 2,
+  "ClownFish": 1,
+  "ColoredSheep": 2,
+  "Cow": 2,
+  "CrescentRay": 4,
+  "Dagi": 4,
+  "DarkBigWorm": 2,
+  "DarkBoss": 2,
+  "DarkWorm": 2,
+  "Deer": 2,
+  "Dolphin": 2,
+  "Dragon": 3,
+  "DragonBat": 2,
+  "DragonBug": 2,
+  "DragonLord": 4,
+  "DragonTurtle": 5,
+  "DragonWorm": 3,
+  "DreamWhisp": 1,
+  "Dreamcat": 3,
+  "DuckF": 2,
+  "DuckM": 2,
+  "DumboOctopus": 2,
+  "Dunkleosteus": 2,
+  "Eagle": 2,
+  "Elongata": 2,
+  "EmberTyr": 2,
+  "Fangtooth": 3,
+  "FantasyTiger": 5,
+  "FemaleKnight": 3,
+  "FemaleWarrior": 3,
+  "FeralPig": 2,
+  "ForgottenGoblin": 5,
+  "Frog": 2,
+  "Fuza": 2,
+  "GiantSpider": 1,
+  "Glaciros": 2,
+  "GoblinWarrior": 2,
+  "GruntFish": 1,
+  "Gulper": 3,
+  "Horse": 2,
+  "HorseOld": 2,
+  "Hydra": 2,
+  "IceDragon": 3,
+  "IceElemental": 2,
+  "InfelixCentrum": 5,
+  "Jackelope": 2,
+  "Jellyfish": 2,
+  "JungleBat": 2,
+  "LeopardSeal": 2,
+  "LionFish": 1,
+  "Liopleurodon": 4,
+  "Lizard": 1,
+  "Manowar": 4,
+  "Manticore": 4,
+  "Marlin": 2,
+  "Mati": 3,
+  "Mech": 4,
+  "MediumWorm": 2,
+  "Megalodon": 2,
+  "MissDeer": 2,
+  "MrGoblin": 2,
+  "MushroomMonster": 3,
+  "OrbisFelix": 5,
+  "Orca": 2,
+  "Otter": 2,
+  "Panther": 2,
+  "PeasantFemale": 2,
+  "PeasantMale": 2,
+  "Pegasus": 4,
+  "Pig": 2,
+  "PoisonDartFrog": 2,
+  "Purplefish": 2,
+  "Raptor": 5,
+  "Rat": 1,
+  "Raven": 2,
+  "Rooster": 2,
+  "Rucal": 4,
+  "Scorpion": 5,
+  "Screl": 3,
+  "Seraphax": 2,
+  "ShadowHunter": 3,
+  "Shark": 2,
+  "Shiva": 3,
+  "SkeletonDark": 2,
+  "SkeletonFresh": 2,
+  "SkeletonMage": 2,
+  "SkeletonNormal": 3,
+  "SmallHugo": 1,
+  "SmallWorm": 1,
+  "Snake": 2,
+  "SnowBigWorm": 2,
+  "SnowWorm": 2,
+  "SourceOfLife": 3,
+  "SpaceWren": 2,
+  "Spider": 2,
+  "Squid": 1,
+  "Squirrel": 2,
+  "Starfish": 1,
+  "Stingray": 1,
+  "Stormbringer": 3,
+  "Striker": 2,
+  "Sunfish": 2,
+  "SwampGolem": 5,
+  "SwampSnake": 2,
+  "Tentaclon": 3,
+  "Tiger": 2,
+  "Trex": 2,
+  "Triceratops": 5,
+  "TriggerFish": 1,
+  "Turtle": 2,
+  "Tylosaurus": 4,
+  "Umbrosk": 2,
+  "Umhi": 4,
+  "UndeadDragon": 4,
+  "Unicorn": 5,
+  "Urchin": 1,
+  "Viking": 3,
+  "VikingShip": 3,
+  "Visitors": 2,
+  "Warrior": 3,
+  "Werewoolf": 2,
+  "WerewoolfBlack": 2,
+  "WhiteRaven": 2,
+  "WhiteSheep": 2,
+  "WildSpirit": 2,
+  "Wizard": 3,
+  "Wyrm": 5,
+  "Yeti": 2,
+  "Zerath": 2
+ },
+ "metas": {
+  "golpesPorSegundo": 1.25,
+  "jogador": {
+   "1": {
+    "vida": 300,
+    "danoPorGolpe": 20,
+    "armadura": 20,
+    "arma": "Long Sword"
+   },
+   "2": {
+    "vida": 700,
+    "danoPorGolpe": 50,
+    "armadura": 60,
+    "arma": "Great Sword"
+   },
+   "3": {
+    "vida": 900,
+    "danoPorGolpe": 110,
+    "armadura": 100,
+    "arma": "Fire Axe"
+   },
+   "4": {
+    "vida": 1200,
+    "danoPorGolpe": 170,
+    "armadura": 160,
+    "arma": "Gale Sword"
+   },
+   "5": {
+    "vida": 1500,
+    "danoPorGolpe": 260,
+    "armadura": 240,
+    "arma": "Heavy Metal Swords"
+   }
+  },
+  "comum": {
+   "segundosParaMatar": [
+    3,
+    6
+   ],
+   "golpesParaMorrer": [
+    8,
+    12
+   ]
+  },
+  "elite": {
+   "segundosParaMatar": [
+    15,
+    25
+   ],
+   "golpesParaMorrer": [
+    6,
+    8
+   ]
+  },
+  "boss": {
+   "segundosParaMatar": [
+    60,
+    120
+   ],
+   "golpesParaMorrer": [
+    5,
+    8
+   ]
+  },
+  "pet": {
+   "golpesDeComumParaCair": 10,
+   "golpesDeBossParaCair": 6,
+   "fracaoDoDanoNaLuta": [
+    0.15,
+    0.25
+   ]
+  }
+ },
+ "bosses": {
+  "ForgottenGoblin": {}
+ },
+ "baus": {
+  "_leia": "Por bau: 4-7 espacos. Cada espaco sorteia o tier (55% o do lugar, 30% o de baixo, 15% os mais baixos; tiers acima nao saem) e depois o item pelo peso. Item com durabilidade sai cheio. Empilhaveis: quantidade do jogo x (1 + 0.5 x (tier - 1)).",
+  "espacos": [
+   4,
+   7
+  ],
+  "tabela": [
+   {
+    "item": "Watermelon",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Torch",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "TNT",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Coal Ore",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Bone",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Meat",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Coco Bean",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Raven Wing",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Spider Fang",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Wheat",
+    "data": 0,
+    "min": 1,
+    "max": 4,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Liana",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Dig",
+    "data": 0,
+    "min": 10,
+    "max": 60,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Spider Venom",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Apple",
+    "data": 0,
+    "min": 1,
+    "max": 4,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Axe",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 10.0,
+    "tier": 1
+   },
+   {
+    "item": "Wax",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Iron Ore",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Bucket",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Blue Crystals",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 9.0,
+    "tier": 2
+   },
+   {
+    "item": "Skull",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Fireworks",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Sword",
+    "data": 0,
+    "min": 10,
+    "max": 60,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Apple Tree Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Shovel",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Bed",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Hammer",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Hoe",
+    "data": 0,
+    "min": 10,
+    "max": 40,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Bait",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Brush",
+    "data": 0,
+    "min": 5,
+    "max": 30,
+    "peso": 9.0,
+    "tier": 1
+   },
+   {
+    "item": "Bullet",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "GunPowder",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Hand Torch",
+    "data": 0,
+    "min": 5,
+    "max": 30,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Red Crystals",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "SheepSkin",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "BoarSkin",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "HorseSkin",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Electric Pipe",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "Fried Meat",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Iron Dig",
+    "data": 0,
+    "min": 10,
+    "max": 150,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "Safebox",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 2
+   },
+   {
+    "item": "Wall Torch",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Deerskin",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Bread",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Sequoia Tree Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Pan Tool",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Candle",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Shark Fin",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Lava",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 7.0,
+    "tier": 3
+   },
+   {
+    "item": "Hunting Knife",
+    "data": 0,
+    "min": 10,
+    "max": 140,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Flippers",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 7.0,
+    "tier": 2
+   },
+   {
+    "item": "Birch Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Baobab Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Oak Tree Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Cactus Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Acacia Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Palm Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Poplar Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Jungle Tree Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Spruce Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Pine Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Jungle Bush Plant",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Short Sword",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 7.0,
+    "tier": 1
+   },
+   {
+    "item": "Sulphure Ore",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 7.0,
+    "tier": 2
+   },
+   {
+    "item": "Mana Potion",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 7.0,
+    "tier": 2
+   },
+   {
+    "item": "Bones Shield",
+    "data": 0,
+    "min": 5,
+    "max": 10,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Long Sword",
+    "data": 0,
+    "min": 5,
+    "max": 40,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried ClownFish",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried TriggerFish",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried GruntFish",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried LionFish",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried Squid",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried Stingray",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Fire Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Rails",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Springs",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Iron Shovel",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Iron Axe",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Iron Hammer",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Magic Orb",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Bow",
+    "data": 0,
+    "min": 30,
+    "max": 100,
+    "peso": 6.0,
+    "tier": 1
+   },
+   {
+    "item": "Acid",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Chain",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Gold Ore",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Health Potion",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Fuel",
+    "data": 0,
+    "min": 10,
+    "max": 50,
+    "peso": 6.0,
+    "tier": 2
+   },
+   {
+    "item": "Poisoned Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 5.0,
+    "tier": 2
+   },
+   {
+    "item": "Air Ring",
+    "data": 0,
+    "min": 300,
+    "max": 1000,
+    "peso": 5.0,
+    "tier": 2
+   },
+   {
+    "item": "Spikes Magic",
+    "data": 0,
+    "min": 10,
+    "max": 50,
+    "peso": 5.0,
+    "tier": 2
+   },
+   {
+    "item": "Goblin Armor",
+    "data": 0,
+    "min": 10,
+    "max": 80,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Goblin Pants",
+    "data": 0,
+    "min": 10,
+    "max": 65,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Goblin Helmet",
+    "data": 0,
+    "min": 10,
+    "max": 60,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Sponge",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Shark Fin Soup",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Iron Bar",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 2
+   },
+   {
+    "item": "Sand Clock",
+    "data": 0,
+    "min": 2,
+    "max": 10,
+    "peso": 5.0,
+    "tier": 2
+   },
+   {
+    "item": "Fried StarFish",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried Urchin",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 1
+   },
+   {
+    "item": "Fried Shark",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 1
+   },
+   {
+    "item": "Skeletone Helmet",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Warrior Armor",
+    "data": 0,
+    "min": 10,
+    "max": 150,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Warrior Pants",
+    "data": 0,
+    "min": 10,
+    "max": 125,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Warrior Boots",
+    "data": 0,
+    "min": 10,
+    "max": 100,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Epic Shield",
+    "data": 0,
+    "min": 5,
+    "max": 40,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Saw Shield",
+    "data": 0,
+    "min": 5,
+    "max": 20,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Great Sword",
+    "data": 0,
+    "min": 10,
+    "max": 60,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Magic Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Explosive Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Gun",
+    "data": 0,
+    "min": 10,
+    "max": 50,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Battle Axe",
+    "data": 0,
+    "min": 5,
+    "max": 50,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Soul Catcher",
+    "data": 0,
+    "min": 2,
+    "max": 5,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Gold Bar",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Metal Door",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Metal Lattice Door",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Metal Trap Door",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Metal Ladder",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Metal Fence",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 4.0,
+    "tier": 2
+   },
+   {
+    "item": "Teleportation Arrow",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Fire Magic",
+    "data": 0,
+    "min": 5,
+    "max": 40,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Fire Axe",
+    "data": 0,
+    "min": 5,
+    "max": 50,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Ice Axe",
+    "data": 0,
+    "min": 5,
+    "max": 50,
+    "peso": 3.0,
+    "tier": 3
+   },
+   {
+    "item": "Magic",
+    "data": 0,
+    "min": 5,
+    "max": 30,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Mashine Gun Bullet",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 3.0,
+    "tier": 3
+   },
+   {
+    "item": "Graviton",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3.0,
+    "tier": 3
+   },
+   {
+    "item": "Fish Rod",
+    "data": 0,
+    "min": 5,
+    "max": 50,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Dragon Egg",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 5.0,
+    "tier": 3
+   },
+   {
+    "item": "Meteorite Ore",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Crystal Sword",
+    "data": 0,
+    "min": 5,
+    "max": 40,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Engine",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Wrench",
+    "data": 0,
+    "min": 3,
+    "max": 10,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Teleporter",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Drill",
+    "data": 0,
+    "min": 1,
+    "max": 5,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Rockets",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Boat",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 2
+   },
+   {
+    "item": "Minecart",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 2
+   },
+   {
+    "item": "Elevator",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 3
+   },
+   {
+    "item": "Fried DumboOctopus",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 3
+   },
+   {
+    "item": "Fried Dunkleosteus",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 3
+   },
+   {
+    "item": "Fried Fangtooth",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 3
+   },
+   {
+    "item": "Fried Gulper",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 3
+   },
+   {
+    "item": "Flame of the Cosmic Forge",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 7.0,
+    "tier": 5
+   },
+   {
+    "item": "Record Tradiore - 8bit",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Indie",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Ragga",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Ray of sunset",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Serenity",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Space 80s",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Thoughts",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Tradiore - Walpurgis Night",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Pirates - Silent Sea",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Pirates - Ending",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Wonderland",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Vanity",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Solar",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Mistery",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Miracles",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Menu Theme",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Haven",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Guitar Accords",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Desrtino",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Atmosphere Piano",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Atmosphere",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Arpeggio",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Record Abyss",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Wires",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 7.0,
+    "tier": 2
+   },
+   {
+    "item": "Piston",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Electric Torch",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Wood Piston",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Clock",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Light Sensor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Motion Sensor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Timer Sensor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Relay Sensor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Remote Sensor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Relay Controller",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Piano Music Box",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Guitar Music Box",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Accordion Music Box",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Drum Music Box",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Variable Resistor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Gramophone",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Diode",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Gold Coin",
+    "data": 0,
+    "min": 1,
+    "max": 50,
+    "peso": 8.0,
+    "tier": 1
+   },
+   {
+    "item": "Record Space Mushrooms",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 2
+   },
+   {
+    "item": "Skill Reset Scroll",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3.0,
+    "tier": 3
+   },
+   {
+    "item": "Blue Dragon Armor",
+    "data": 0,
+    "min": 1,
+    "max": 7500,
+    "peso": 1.0,
+    "tier": 1
+   },
+   {
+    "item": "Old Dragon Armor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 1
+   },
+   {
+    "item": "Red Dragon Armor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 2
+   },
+   {
+    "item": "Blue Dragon Armor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 3
+   },
+   {
+    "item": "Emerald Dragon Armor",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2.0,
+    "tier": 4
+   },
+   {
+    "item": "Unobtainium Bar",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 2
+   },
+   {
+    "item": "Obsidian Shard",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 5,
+    "tier": 2
+   },
+   {
+    "item": "Cryptonite",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 2
+   },
+   {
+    "item": "Klorium",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 2
+   },
+   {
+    "item": "Dragonscale",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 3
+   },
+   {
+    "item": "Fire Essence",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3,
+    "tier": 3
+   },
+   {
+    "item": "Nebula Cloud",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3,
+    "tier": 3
+   },
+   {
+    "item": "Amber",
+    "data": 0,
+    "min": 1,
+    "max": 3,
+    "peso": 5,
+    "tier": 4
+   },
+   {
+    "item": "Amber Bricks",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 4
+   },
+   {
+    "item": "Electrite",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 4
+   },
+   {
+    "item": "Phoenix Wing",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3,
+    "tier": 4
+   },
+   {
+    "item": "Gust",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3,
+    "tier": 4
+   },
+   {
+    "item": "Nebula Rock",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3,
+    "tier": 4
+   },
+   {
+    "item": "Amethyst Shard",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 3,
+    "tier": 4
+   },
+   {
+    "item": "Burning Ember",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3,
+    "tier": 4
+   },
+   {
+    "item": "Dark Matter",
+    "data": 0,
+    "min": 1,
+    "max": 2,
+    "peso": 4,
+    "tier": 5
+   },
+   {
+    "item": "Star Core",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3,
+    "tier": 5
+   },
+   {
+    "item": "Miracle Stone",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 3,
+    "tier": 5
+   },
+   {
+    "item": "Unobtainium Block",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 2,
+    "tier": 5
+   },
+   {
+    "item": "Ember Sword",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 4
+   },
+   {
+    "item": "Phoenix Swords",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 4
+   },
+   {
+    "item": "Angelic Swords",
+    "data": 0,
+    "min": 1,
+    "max": 1,
+    "peso": 1.0,
+    "tier": 4
+   }
+  ]
+ },
+ "receitas": {
+  "Rockets": [
+   "Final Battle"
+  ],
+  "Baby Ashkore Soul": [
+   "Dragon Armor"
+  ],
+  "World Breaker": [
+   "receita:Angelic Swords + receita:Phoenix Swords"
+  ]
+ },
+ "quests": {
+  "Worthy Opponent": {
+   "minutos": 0,
+   "ramos": {
+    "finish": 1,
+    "dailyPlus": 2
+   },
+   "recompensas": {
+    "daily": {
+     "Grace": 3
+    },
+    "dailyPlus": {
+     "Grace": 3
+    }
+   }
+  },
+  "Binary Contraption": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Dragon Hunting": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Lightning Struck": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Scary Giant": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Splitting Skullache": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Stinky Mining": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   },
+   "repetir": false
+  },
+  "Otherworldly Visitors": {
+   "ramos": {
+    "finish": 0,
+    "dailyPlus": 1
+   }
+  },
+  "Help Us Get Water": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Protect Us": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Get Food": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Add Beauty To Our Town": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Light Up The Town": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Feed Us": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Upgrade Our Tools": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Upgrade Our Towns": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Help Us Power On Our Equipment": {
+   "ramos": {
+    "finish": 2,
+    "dailyPlus": 3
+   }
+  },
+  "Big Game": {
+   "remover": true
+  },
+  "Dangerous Game": {
+   "remover": true
+  },
+  "Small Game": {
+   "remover": true
+  },
+  "Help Us Repair Our Tools": {
+   "remover": true
+  },
+  "Intimidating Boss": {}
+ },
+ "receitasNovas": {
+  "Heavy Metal Swords": "<recipe name=\"Heavy Metal Swords\" lockedInCreative=\"true\">\n  <row>\n    <item name=\"Star Core\" count=\"1\"/>\n    <item name=\"Unobtainium Block\" count=\"1\"/>\n    <item name=\"Star Core\" count=\"1\"/>\n  </row>\n  <row>\n    <item name=\"Dark Matter\" count=\"2\"/>\n    <item name=\"Miracle Stone\" count=\"1\"/>\n    <item name=\"Dark Matter\" count=\"2\"/>\n  </row>\n  <row>\n    <item name=\"Nebula Rock\" count=\"2\"/>\n    <item name=\"Iron Block\" count=\"2\"/>\n    <item name=\"Nebula Rock\" count=\"2\"/>\n  </row>\n  <result name=\"Heavy Metal Swords\" count=\"700\"/>\n</recipe>"
+ },
+ "pets": {
+  "Arachy": {
+   "vida": 120,
+   "vidaPorNivel": 10.17,
+   "dano": 8.0,
+   "danoPorNivel": 1.64,
+   "fogo": 8.0
+  },
+  "Perseus": {
+   "vida": 120,
+   "vidaPorNivel": 10.17,
+   "dano": 6.4,
+   "danoPorNivel": 1.32
+  },
+  "Slinki": {
+   "vida": 120,
+   "vidaPorNivel": 10.17,
+   "dano": 6.4,
+   "danoPorNivel": 1.32
+  },
+  "Drako": {
+   "vida": 127,
+   "vidaPorNivel": 10.8,
+   "dano": 6.7,
+   "danoPorNivel": 1.38
+  },
+  "Gontar": {
+   "vida": 165,
+   "vidaPorNivel": 13.96,
+   "dano": 8.1,
+   "danoPorNivel": 1.66
+  },
+  "BabyAshkore": {
+   "vida": 149,
+   "vidaPorNivel": 12.64,
+   "dano": 7.9,
+   "danoPorNivel": 1.61
+  },
+  "Mech": {
+   "vida": 175,
+   "vidaPorNivel": 14.8,
+   "dano": 8.2,
+   "danoPorNivel": 1.68,
+   "fogo": 8.2
+  },
+  "Snowman": {
+   "vida": 127,
+   "vidaPorNivel": 10.8,
+   "dano": 6.7,
+   "danoPorNivel": 1.38,
+   "fogo": 6.7
+  },
+  "RainbowBasilisk": {
+   "vida": 136,
+   "vidaPorNivel": 11.51,
+   "dano": 10.0,
+   "danoPorNivel": 2.06
+  },
+  "Mati": {
+   "vida": 163,
+   "vidaPorNivel": 13.79,
+   "dano": 6.7,
+   "danoPorNivel": 1.38
+  },
+  "Xordaraxus": {
+   "vida": 172,
+   "vidaPorNivel": 14.55,
+   "dano": 9.3,
+   "danoPorNivel": 1.9
+  },
+  "Onyx": {
+   "vida": 174,
+   "vidaPorNivel": 14.71,
+   "dano": 8.1,
+   "danoPorNivel": 1.66,
+   "fogo": 8.1
+  },
+  "Vairmut": {
+   "vida": 150,
+   "vidaPorNivel": 12.71,
+   "dano": 6.7,
+   "danoPorNivel": 1.37
+  },
+  "UndeadDragon": {
+   "vida": 188,
+   "vidaPorNivel": 15.89,
+   "dano": 10.0,
+   "danoPorNivel": 2.06
+  },
+  "Manticore": {
+   "vida": 188,
+   "vidaPorNivel": 15.89,
+   "dano": 10.0,
+   "danoPorNivel": 2.06
+  },
+  "Eldriar": {
+   "vida": 188,
+   "vidaPorNivel": 15.89,
+   "dano": 10.0,
+   "danoPorNivel": 2.06,
+   "fogo": 10.0
+  },
+  "Elongata": {
+   "vida": 120,
+   "vidaPorNivel": 10.17,
+   "dano": 8.0,
+   "danoPorNivel": 1.64
+  },
+  "Pegasus": {
+   "vida": 188,
+   "vidaPorNivel": 15.89,
+   "dano": 10.0,
+   "danoPorNivel": 2.06
+  },
+  "Daithir": {
+   "vida": 120,
+   "vidaPorNivel": 10.17,
+   "dano": 6.4,
+   "danoPorNivel": 1.32
+  }
+ },
+ "armasDoTier": {
+  "1": [
+   "Sword",
+   "Short Sword",
+   "Long Sword",
+   "Hunting Knife",
+   "Arrow",
+   "Fire Arrow",
+   "Magic Arrow"
+  ],
+  "2": [
+   "Epic Sword",
+   "Great Sword",
+   "Crystal Sword",
+   "Battle Axe",
+   "Magic",
+   "Fire Magic",
+   "Spikes Magic",
+   "Trident",
+   "Bullet"
+  ],
+  "3": [
+   "Fire Axe",
+   "Ice Axe",
+   "Dark Axe",
+   "Angelic Swords",
+   "Phoenix Swords",
+   "Tentackle Magic"
+  ],
+  "4": [
+   "Ember Sword",
+   "Gale Sword",
+   "Sunshard",
+   "World Breaker"
+  ],
+  "5": [
+   "Heavy Metal Swords"
+  ]
+ },
+ "mobs": {
+  "AlchemistShip": {
+   "vida": 8250.0,
+   "dano": 80.0,
+   "fogo": 100.0,
+   "xp": 1200,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 50,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "Amberjack": {
+   "vida": 8.0,
+   "dano": 1.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Ammonite": {
+   "vida": 80.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Ashkore": {
+   "vida": 11138,
+   "dano": 277,
+   "fogo": 100.0,
+   "xp": 4500,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 45,
+   "nivelMax": 70,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 3
+  },
+  "BabyBear": {
+   "vida": 120.0,
+   "dano": 5.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "BabyBearGrizzly": {
+   "vida": 120.0,
+   "dano": 5.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "BabyBearPolar": {
+   "vida": 120.0,
+   "dano": 5.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "BabyDeer": {
+   "vida": 80.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "11": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "BabyGoblin": {
+   "vida": 100.0,
+   "dano": 3.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394
+  },
+  "BabyHorse": {
+   "vida": 50.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "BabyHorseOld": {
+   "vida": 50.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "Barlog": {
+   "vida": 1800.0,
+   "dano": 130.9,
+   "fogo": 104.7,
+   "xp": 500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     2.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "6": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 25,
+   "nivelMax": 55,
+   "distMin": 200.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.3472,
+    0.8681,
+    1.9097,
+    2.0,
+    2.0
+   ]
+  },
+  "Basilisk": {
+   "vida": 410.0,
+   "dano": 55.0,
+   "fogo": 100.0,
+   "xp": 150,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Bear": {
+   "vida": 320.0,
+   "dano": 25.0,
+   "fogo": 100.0,
+   "xp": 55,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "BearGrizzly": {
+   "vida": 480.0,
+   "dano": 50.0,
+   "fogo": 100.0,
+   "xp": 80,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "BearPolar": {
+   "vida": 380.0,
+   "dano": 30.0,
+   "fogo": 100.0,
+   "xp": 60,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Beluga": {
+   "vida": 400.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 60,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "BigHugo": {
+   "vida": 850.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 30,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "BigWorm": {
+   "vida": 600.0,
+   "dano": 35.0,
+   "fogo": 100.0,
+   "xp": 125,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "5": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.5,
+    0.868,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Bird": {
+   "vida": 30.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     25.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "BlackSheep": {
+   "vida": 130.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "BobCat": {
+   "vida": 30.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Bull": {
+   "vida": 450.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Bulm": {
+   "vida": 2200.0,
+   "dano": 300.0,
+   "fogo": 200.0,
+   "xp": 4200,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 110,
+   "distMin": 0.0,
+   "distMax": 1500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1364,
+    0.3409,
+    0.75,
+    1.1591,
+    1.7727
+   ]
+  },
+  "Butterfly": {
+   "vida": 15.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     25.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "CaveScorpion": {
+   "vida": 1000.0,
+   "dano": 206.9,
+   "fogo": 206.9,
+   "xp": 3000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.2175,
+    0.4875,
+    0.825,
+    1.425,
+    1.95
+   ]
+  },
+  "Chicken": {
+   "vida": 50.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Chupacabra": {
+   "vida": 340.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 45,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 30,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.699999988079071,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.45,
+    1.3142,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "ClownFish": {
+   "vida": 5.0,
+   "dano": 1.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "ColoredSheep": {
+   "vida": 130.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Cow": {
+   "vida": 400.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "CrescentRay": {
+   "vida": 27500.0,
+   "dano": 475.0,
+   "fogo": 100.0,
+   "xp": 13500,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "5": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.10000000149011612
+    ],
+    "4": [
+     1,
+     0.10000000149011612
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.25
+    ]
+   },
+   "nivelMin": 50,
+   "nivelMax": 120,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "Dagi": {
+   "vida": 4000.0,
+   "dano": 545.5,
+   "fogo": 355.2,
+   "xp": 4800,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 150,
+   "distMin": 0.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.075,
+    0.1875,
+    0.4125,
+    0.6375,
+    0.975
+   ]
+  },
+  "DarkBigWorm": {
+   "vida": 800.0,
+   "dano": 45.0,
+   "fogo": 100.0,
+   "xp": 150,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     2.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.375,
+    0.868,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "DarkBoss": {
+   "vida": 6188,
+   "dano": 172,
+   "fogo": 100.0,
+   "xp": 5000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     1.2999999523162842
+    ]
+   },
+   "nivelMin": 35,
+   "nivelMax": 70,
+   "distMin": 300.0,
+   "distMax": 3000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 2
+  },
+  "DarkWorm": {
+   "vida": 250.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 100,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     2.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ]
+   },
+   "nivelMin": 10,
+   "nivelMax": 30,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.5646,
+    1.7624,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Deer": {
+   "vida": 260.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "11": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Dolphin": {
+   "vida": 100.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Dragon": {
+   "vida": 3200.0,
+   "dano": 166.0,
+   "fogo": 138.3,
+   "xp": 2750,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     1.5
+    ]
+   },
+   "nivelMin": 35,
+   "nivelMax": 70,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.1953,
+    0.4883,
+    1.0742,
+    1.6602,
+    2.0
+   ]
+  },
+  "DragonBat": {
+   "vida": 380.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 45,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "6": [
+     1,
+     10.0
+    ],
+    "5": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 45,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.3012,
+    0.838,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "DragonBug": {
+   "vida": 350.0,
+   "dano": 12.0,
+   "fogo": 100.0,
+   "xp": 35,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "6": [
+     1,
+     10.0
+    ],
+    "5": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    4.7143,
+    5.0,
+    5.0
+   ]
+  },
+  "DragonLord": {
+   "vida": 21994,
+   "dano": 504,
+   "fogo": 252,
+   "xp": 15000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "3": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.30000001192092896
+    ],
+    "8": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 100,
+   "nivelMax": 200,
+   "distMin": 0.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 4
+  },
+  "DragonTurtle": {
+   "vida": 3500.0,
+   "dano": 521.4,
+   "fogo": 347.6,
+   "xp": 4500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.1151,
+    0.2902,
+    0.4911,
+    0.8482,
+    1.1607
+   ]
+  },
+  "DragonWorm": {
+   "vida": 11138,
+   "dano": 277,
+   "fogo": 100.0,
+   "xp": 10000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 45,
+   "nivelMax": 70,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 3
+  },
+  "DreamWhisp": {
+   "vida": 40.0,
+   "dano": 0.0,
+   "fogo": 45.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {},
+   "nivelMin": 1,
+   "nivelMax": 1,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "forcaPorTier": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Dreamcat": {
+   "vida": 2800.0,
+   "dano": 323.1,
+   "fogo": 215.4,
+   "xp": 4500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 130,
+   "distMin": 0.0,
+   "distMax": 1500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1071,
+    0.2679,
+    0.5893,
+    0.9107,
+    1.3929
+   ]
+  },
+  "DuckF": {
+   "vida": 10.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {},
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "DuckM": {
+   "vida": 10.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {},
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "DumboOctopus": {
+   "vida": 1200.0,
+   "dano": 160.0,
+   "fogo": 100.0,
+   "xp": 2000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 10,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1648,
+    0.4047,
+    1.375,
+    2.0,
+    2.0
+   ]
+  },
+  "Dunkleosteus": {
+   "vida": 1400.0,
+   "dano": 180.0,
+   "fogo": 100.0,
+   "xp": 2700,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.2143,
+    0.4047,
+    1.1786,
+    1.8214,
+    2.0
+   ]
+  },
+  "Eagle": {
+   "vida": 120.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 3,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Elongata": {
+   "vida": 400.0,
+   "dano": 40.0,
+   "fogo": 100.0,
+   "xp": 150,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.6242,
+    1.0867,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "EmberTyr": {
+   "vida": 600.0,
+   "dano": 35.0,
+   "fogo": 100.0,
+   "xp": 150,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.0
+    ],
+    "16": [
+     1,
+     2.0
+    ],
+    "6": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    2.75,
+    4.25,
+    5.0
+   ]
+  },
+  "Fangtooth": {
+   "vida": 4400.0,
+   "dano": 561.4,
+   "fogo": 280.7,
+   "xp": 3100,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 30,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.0682,
+    0.1705,
+    0.375,
+    0.5795,
+    0.8864
+   ]
+  },
+  "FantasyTiger": {
+   "vida": 3500.0,
+   "dano": 1086.2,
+   "fogo": 724.1,
+   "xp": 4500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.0414,
+    0.1289,
+    0.2071,
+    0.359,
+    0.5571
+   ]
+  },
+  "FemaleKnight": {
+   "vida": 6000.0,
+   "dano": 250.0,
+   "fogo": 100.0,
+   "xp": 425,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 40,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "FemaleWarrior": {
+   "vida": 1100.0,
+   "dano": 25.0,
+   "fogo": 100.0,
+   "xp": 425,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 40,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "FeralPig": {
+   "vida": 360.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "ForgottenGoblin": {
+   "vida": 48750,
+   "dano": 850,
+   "fogo": 510,
+   "xp": 15000,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.0
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 200,
+   "nivelMax": 200,
+   "distMin": 0.0,
+   "distMax": 0.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": "FINAL"
+  },
+  "Frog": {
+   "vida": 60.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ],
+    "7": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Fuza": {
+   "vida": 2500.0,
+   "dano": 90.0,
+   "fogo": 140.0,
+   "xp": 200,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ],
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.6000000238418579,
+   "forcaMax": 4.0
+  },
+  "GiantSpider": {
+   "vida": 2250,
+   "dano": 55,
+   "fogo": 50,
+   "xp": 2500,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "7": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 60,
+   "distMin": 500.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 1
+  },
+  "Glaciros": {
+   "vida": 400.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 80,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "16": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    4.125,
+    5.0,
+    5.0
+   ]
+  },
+  "GoblinWarrior": {
+   "vida": 900.0,
+   "dano": 35.0,
+   "fogo": 100.0,
+   "xp": 200,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {},
+   "nivelMin": 25,
+   "nivelMax": 55,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 2.0
+  },
+  "GruntFish": {
+   "vida": 10.0,
+   "dano": 2.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Gulper": {
+   "vida": 5400.0,
+   "dano": 308.0,
+   "fogo": 123.2,
+   "xp": 3300,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 40,
+   "nivelMax": 80,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.1157,
+    0.2894,
+    0.6366,
+    0.9838,
+    1.5046
+   ]
+  },
+  "Horse": {
+   "vida": 100.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "HorseOld": {
+   "vida": 100.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Hydra": {
+   "vida": 5625,
+   "dano": 172,
+   "fogo": 100.0,
+   "xp": 2250,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     2.0
+    ],
+    "5": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 15,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 2
+  },
+  "IceDragon": {
+   "vida": 1500.0,
+   "dano": 90.0,
+   "fogo": 100.0,
+   "xp": 1750,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     1.5
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 15,
+   "nivelMax": 70,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.4167,
+    0.8706,
+    1.486,
+    2.0,
+    2.0
+   ]
+  },
+  "IceElemental": {
+   "vida": 1600.0,
+   "dano": 75.0,
+   "fogo": 100.0,
+   "xp": 400,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.4688,
+    1.0312,
+    1.5938,
+    2.0
+   ]
+  },
+  "InfelixCentrum": {
+   "vida": 8000,
+   "dano": 650,
+   "fogo": 600,
+   "xp": 5000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 100,
+   "nivelMax": 100,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "elite": true,
+   "tier": 5
+  },
+  "Jackelope": {
+   "vida": 30.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1723,
+    0.6717,
+    2.25,
+    3.0,
+    3.0
+   ]
+  },
+  "Jellyfish": {
+   "vida": 100.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 50,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "JungleBat": {
+   "vida": 80.0,
+   "dano": 10.0,
+   "fogo": 100.0,
+   "xp": 20,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     15.0
+    ],
+    "5": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "LeopardSeal": {
+   "vida": 350.0,
+   "dano": 45.0,
+   "fogo": 100.0,
+   "xp": 90,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "LionFish": {
+   "vida": 30.0,
+   "dano": 3.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Liopleurodon": {
+   "vida": 25000.0,
+   "dano": 2447.1,
+   "fogo": 543.8,
+   "xp": 15000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     1.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 60,
+   "nivelMax": 100,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.0245,
+    0.0625,
+    0.1226,
+    0.2125,
+    0.325
+   ]
+  },
+  "Lizard": {
+   "vida": 5.0,
+   "dano": 0.0,
+   "fogo": 55.7,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     100.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 0.9103000164031982,
+   "forcaPorTier": [
+    0.8075,
+    0.9103,
+    0.9103,
+    0.9103,
+    0.9103
+   ]
+  },
+  "Manowar": {
+   "vida": 25000.0,
+   "dano": 435.0,
+   "fogo": 100.0,
+   "xp": 12500,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "5": [
+     1,
+     1.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 50,
+   "nivelMax": 120,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "Manticore": {
+   "vida": 9619,
+   "dano": 480,
+   "fogo": 100.0,
+   "xp": 6000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 4
+  },
+  "Marlin": {
+   "vida": 300.0,
+   "dano": 40.0,
+   "fogo": 100.0,
+   "xp": 80,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "Mati": {
+   "vida": 9000,
+   "dano": 360,
+   "fogo": 100.0,
+   "xp": 35000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "10": [
+     1,
+     0.0
+    ],
+    "2": [
+     1,
+     0.0
+    ],
+    "14": [
+     1,
+     0.10000000149011612
+    ],
+    "11": [
+     1,
+     0.0
+    ],
+    "12": [
+     1,
+     0.5
+    ],
+    "15": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 100,
+   "nivelMax": 100,
+   "distMin": 1.0,
+   "distMax": 3000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 3
+  },
+  "Mech": {
+   "vida": 3000.0,
+   "dano": 200.0,
+   "fogo": 250.0,
+   "xp": 4500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {},
+   "nivelMin": 1,
+   "nivelMax": 150,
+   "distMin": 0.0,
+   "distMax": 1700.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.2083,
+    0.5208,
+    1.1458,
+    1.7708,
+    2.5912
+   ]
+  },
+  "MediumWorm": {
+   "vida": 150.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 50,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "5": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 10,
+   "nivelMax": 30,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.5646,
+    1.7624,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Megalodon": {
+   "vida": 1750.0,
+   "dano": 40.0,
+   "fogo": 100.0,
+   "xp": 650,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ],
+    "4": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 15,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.3571,
+    0.8929,
+    1.7818,
+    2.0,
+    2.0
+   ]
+  },
+  "MissDeer": {
+   "vida": 180.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "11": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "MrGoblin": {
+   "vida": 300.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 35,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "MushroomMonster": {
+   "vida": 2350.0,
+   "dano": 63.0,
+   "fogo": 210.1,
+   "xp": 100,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     3.0
+    ],
+    "7": [
+     1,
+     0.0
+    ],
+    "8": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 120,
+   "distMin": 0.0,
+   "distMax": 1500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1277,
+    0.3191,
+    0.7021,
+    1.0851,
+    1.6596
+   ]
+  },
+  "OrbisFelix": {
+   "vida": 8000,
+   "dano": 2.0,
+   "fogo": 100.0,
+   "xp": 5000,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 100,
+   "nivelMax": 100,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "elite": true,
+   "tier": 5
+  },
+  "Orca": {
+   "vida": 1300.0,
+   "dano": 115.0,
+   "fogo": 100.0,
+   "xp": 550,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "Otter": {
+   "vida": 60.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Panther": {
+   "vida": 180.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 35,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.6242,
+    1.0867,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "PeasantFemale": {
+   "vida": 300.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 20,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "PeasantMale": {
+   "vida": 300.0,
+   "dano": 25.0,
+   "fogo": 100.0,
+   "xp": 20,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "Pegasus": {
+   "vida": 9619,
+   "dano": 456,
+   "fogo": 100.0,
+   "xp": 6000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 4
+  },
+  "Pig": {
+   "vida": 340.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "PoisonDartFrog": {
+   "vida": 60.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ],
+    "7": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Purplefish": {
+   "vida": 800.0,
+   "dano": 120.0,
+   "fogo": 100.0,
+   "xp": 1700,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 10,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1821,
+    0.5353,
+    1.875,
+    2.0,
+    2.0
+   ]
+  },
+  "Raptor": {
+   "vida": 3500.0,
+   "dano": 1086.2,
+   "fogo": 724.1,
+   "xp": 4500,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.0414,
+    0.1289,
+    0.2071,
+    0.359,
+    0.5571
+   ]
+  },
+  "Rat": {
+   "vida": 7.0,
+   "dano": 0.0,
+   "fogo": 55.7,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     100.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 0.9103000164031982,
+   "forcaPorTier": [
+    0.8075,
+    0.9103,
+    0.9103,
+    0.9103,
+    0.9103
+   ]
+  },
+  "Raven": {
+   "vida": 20.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     10.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Rooster": {
+   "vida": 70.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 5,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     10.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Rucal": {
+   "vida": 3200.0,
+   "dano": 265.8,
+   "fogo": 212.6,
+   "xp": 5000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 150,
+   "distMin": 0.0,
+   "distMax": 1700.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.0938,
+    0.2344,
+    0.5156,
+    0.7969,
+    1.2188
+   ]
+  },
+  "Scorpion": {
+   "vida": 500.0,
+   "dano": 103.4,
+   "fogo": 103.4,
+   "xp": 3000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.4352,
+    0.975,
+    1.65,
+    2.7124,
+    3.9
+   ]
+  },
+  "Screl": {
+   "vida": 2600.0,
+   "dano": 354.5,
+   "fogo": 202.6,
+   "xp": 4750,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 120,
+   "distMin": 0.0,
+   "distMax": 1500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1154,
+    0.2885,
+    0.6346,
+    0.9808,
+    1.5
+   ]
+  },
+  "Seraphax": {
+   "vida": 700.0,
+   "dano": 55.0,
+   "fogo": 100.0,
+   "xp": 200,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    2.3571,
+    3.6429,
+    5.0
+   ]
+  },
+  "ShadowHunter": {
+   "vida": 2850.0,
+   "dano": 55.0,
+   "fogo": 100.0,
+   "xp": 550,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 50,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 3.0
+  },
+  "Shark": {
+   "vida": 120.0,
+   "dano": 5.0,
+   "fogo": 100.0,
+   "xp": 30,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.4064,
+    0.868,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Shiva": {
+   "vida": 12375,
+   "dano": 249,
+   "fogo": 100.0,
+   "xp": 5500,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     1.0
+    ],
+    "3": [
+     1,
+     1.0
+    ],
+    "4": [
+     1,
+     1.0
+    ],
+    "7": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 65,
+   "nivelMax": 75,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 3
+  },
+  "SkeletonDark": {
+   "vida": 1000.0,
+   "dano": 115.0,
+   "fogo": 100.0,
+   "xp": 215,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "16": [
+     1,
+     1.2999999523162842
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    1.65,
+    2.0,
+    2.0
+   ]
+  },
+  "SkeletonFresh": {
+   "vida": 900.0,
+   "dano": 140.0,
+   "fogo": 100.0,
+   "xp": 200,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "16": [
+     1,
+     1.2999999523162842
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    1.6071,
+    2.0,
+    2.0
+   ]
+  },
+  "SkeletonMage": {
+   "vida": 800.0,
+   "dano": 90.0,
+   "fogo": 100.0,
+   "xp": 185,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "16": [
+     1,
+     1.2999999523162842
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "SkeletonNormal": {
+   "vida": 1800.0,
+   "dano": 40.0,
+   "fogo": 100.0,
+   "xp": 450,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     0.0
+    ],
+    "9": [
+     1,
+     -1.0
+    ],
+    "16": [
+     1,
+     1.2999999523162842
+    ]
+   },
+   "nivelMin": 40,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0
+  },
+  "SmallHugo": {
+   "vida": 100.0,
+   "dano": 3.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     10.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394
+  },
+  "SmallWorm": {
+   "vida": 75.0,
+   "dano": 10.0,
+   "fogo": 100.0,
+   "xp": 25,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 1000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 0.18209999799728394,
+   "forcaPorTier": [
+    0.1615,
+    0.1821,
+    0.1821,
+    0.1821,
+    0.1821
+   ]
+  },
+  "Snake": {
+   "vida": 320.0,
+   "dano": 25.0,
+   "fogo": 100.0,
+   "xp": 40,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "5": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "SnowBigWorm": {
+   "vida": 700.0,
+   "dano": 40.0,
+   "fogo": 100.0,
+   "xp": 135,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.4286,
+    0.868,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "SnowWorm": {
+   "vida": 200.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 75,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 10,
+   "nivelMax": 30,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.5646,
+    1.7624,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "SourceOfLife": {
+   "vida": 3200.0,
+   "dano": 80.0,
+   "fogo": 100.0,
+   "xp": 650,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 35,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0
+  },
+  "SpaceWren": {
+   "vida": 1000.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 50,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    1.65,
+    2.0,
+    2.0
+   ]
+  },
+  "Spider": {
+   "vida": 60.0,
+   "dano": 10.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     15.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Squid": {
+   "vida": 120.0,
+   "dano": 2.0,
+   "fogo": 100.0,
+   "xp": 20,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 20,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.3314,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Squirrel": {
+   "vida": 25.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.1723,
+    0.6717,
+    2.25,
+    3.0,
+    3.0
+   ]
+  },
+  "Starfish": {
+   "vida": 40.0,
+   "dano": 1.0,
+   "fogo": 100.0,
+   "xp": 3,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Stingray": {
+   "vida": 150.0,
+   "dano": 4.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Stormbringer": {
+   "vida": 2750.0,
+   "dano": 150.0,
+   "fogo": 100.0,
+   "xp": 750,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 25,
+   "nivelMax": 100,
+   "distMin": 400.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.2273,
+    0.5682,
+    1.0718,
+    1.7411,
+    2.0
+   ]
+  },
+  "Striker": {
+   "vida": 90.0,
+   "dano": 5.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ],
+    "4": [
+     1,
+     10.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Sunfish": {
+   "vida": 100.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "SwampGolem": {
+   "vida": 35100,
+   "dano": 706,
+   "fogo": 494,
+   "xp": 125000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.0
+    ],
+    "5": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 100,
+   "nivelMax": 200,
+   "distMin": 0.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 5
+  },
+  "SwampSnake": {
+   "vida": 120.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 20,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "5": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Tentaclon": {
+   "vida": 10000.0,
+   "dano": 143.4,
+   "fogo": 478.1,
+   "xp": 1000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 20,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.800000011920929,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.0625,
+    0.1563,
+    0.3437,
+    0.5312,
+    0.8125
+   ]
+  },
+  "Tiger": {
+   "vida": 420.0,
+   "dano": 35.0,
+   "fogo": 100.0,
+   "xp": 50,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     3.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.6242,
+    1.0867,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Trex": {
+   "vida": 4781,
+   "dano": 190,
+   "fogo": 100.0,
+   "xp": 2000,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 15,
+   "nivelMax": 60,
+   "distMin": 200.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 2
+  },
+  "Triceratops": {
+   "vida": 5000.0,
+   "dano": 993.1,
+   "fogo": 496.5,
+   "xp": 6000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.0604,
+    0.188,
+    0.3021,
+    0.5236,
+    0.8125
+   ]
+  },
+  "TriggerFish": {
+   "vida": 20.0,
+   "dano": 2.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Turtle": {
+   "vida": 80.0,
+   "dano": 0.0,
+   "fogo": 62.3,
+   "xp": 15,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.7227,
+    1.8154,
+    3.6116,
+    5.0,
+    5.0
+   ]
+  },
+  "Tylosaurus": {
+   "vida": 12500.0,
+   "dano": 1223.5,
+   "fogo": 349.6,
+   "xp": 10000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "5": [
+     1,
+     1.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 60,
+   "nivelMax": 100,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.049,
+    0.125,
+    0.2452,
+    0.425,
+    0.65
+   ]
+  },
+  "Umbrosk": {
+   "vida": 500.0,
+   "dano": 30.0,
+   "fogo": 100.0,
+   "xp": 135,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    3.3,
+    5.0,
+    5.0
+   ]
+  },
+  "Umhi": {
+   "vida": 5000.0,
+   "dano": 220.0,
+   "fogo": 140.0,
+   "xp": 4900,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "9": [
+     1,
+     -0.30000001192092896
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ],
+    "13": [
+     1,
+     0.30000001192092896
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 150,
+   "distMin": 0.0,
+   "distMax": 2000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 3.0
+  },
+  "UndeadDragon": {
+   "vida": 10519,
+   "dano": 480,
+   "fogo": 100.0,
+   "xp": 37500,
+   "boss": true,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.0
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 200,
+   "nivelMax": 200,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0,
+   "tier": 4
+  },
+  "Unicorn": {
+   "vida": 3500.0,
+   "dano": 0.0,
+   "fogo": 724.1,
+   "xp": 3000,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.0621,
+    0.1393,
+    0.2357,
+    0.4071,
+    0.5571
+   ]
+  },
+  "Urchin": {
+   "vida": 5.0,
+   "dano": 2.0,
+   "fogo": 100.0,
+   "xp": 1,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "5": [
+     1,
+     2.0
+    ],
+    "3": [
+     1,
+     0.10000000149011612
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 10,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    1.0986,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Viking": {
+   "vida": 2500.0,
+   "dano": 50.0,
+   "fogo": 100.0,
+   "xp": 500,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 45,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "VikingShip": {
+   "vida": 12500.0,
+   "dano": 300.0,
+   "fogo": 500.0,
+   "xp": 5000,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 45,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.5,
+   "forcaMax": 2.0
+  },
+  "Visitors": {
+   "vida": 2000.0,
+   "dano": 300.0,
+   "fogo": 525.0,
+   "xp": 150,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.20000000298023224
+    ],
+    "5": [
+     1,
+     0.30000001192092896
+    ],
+    "6": [
+     1,
+     0.30000001192092896
+    ],
+    "9": [
+     1,
+     -2.0
+    ],
+    "16": [
+     1,
+     0.20000000298023224
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.6000000238418579,
+   "forcaMax": 3.0,
+   "forcaPorTier": [
+    0.15,
+    0.375,
+    0.75,
+    1.275,
+    1.95
+   ]
+  },
+  "Warrior": {
+   "vida": 2100.0,
+   "dano": 45.0,
+   "fogo": 100.0,
+   "xp": 450,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 30,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "Werewoolf": {
+   "vida": 230.0,
+   "dano": 20.0,
+   "fogo": 100.0,
+   "xp": 100,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "4": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.6000000238418579,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.7275,
+    1.1775,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "WerewoolfBlack": {
+   "vida": 550.0,
+   "dano": 50.0,
+   "fogo": 100.0,
+   "xp": 200,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "4": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.6000000238418579,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.5455,
+    1.1775,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "WhiteRaven": {
+   "vida": 20.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 2,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     10.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "WhiteSheep": {
+   "vida": 130.0,
+   "dano": 0.0,
+   "fogo": 100.0,
+   "xp": 10,
+   "boss": false,
+   "tipo": "animal",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0,
+   "forcaPorTier": [
+    0.1615,
+    0.5353,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "WildSpirit": {
+   "vida": 350.0,
+   "dano": 50.0,
+   "fogo": 100.0,
+   "xp": 15,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     2.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 50,
+   "distMin": 200.0,
+   "distMax": 2000.0,
+   "forcaMin": 0.10000000149011612,
+   "forcaMax": 2.0
+  },
+  "Wizard": {
+   "vida": 7250.0,
+   "dano": 250.0,
+   "fogo": 300.0,
+   "xp": 3000,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "6": [
+     1,
+     0.0
+    ],
+    "3": [
+     1,
+     1.0
+    ],
+    "4": [
+     1,
+     1.0
+    ],
+    "9": [
+     1,
+     -0.20000000298023224
+    ],
+    "16": [
+     1,
+     1.0
+    ]
+   },
+   "nivelMin": 70,
+   "nivelMax": 70,
+   "distMin": 1.0,
+   "distMax": 2.0,
+   "forcaMin": 1.0,
+   "forcaMax": 1.0
+  },
+  "Wyrm": {
+   "vida": 5000.0,
+   "dano": 993.1,
+   "fogo": 496.5,
+   "xp": 6000,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "3": [
+     1,
+     0.5
+    ],
+    "4": [
+     1,
+     0.5
+    ],
+    "5": [
+     1,
+     0.5
+    ],
+    "6": [
+     1,
+     0.5
+    ],
+    "7": [
+     1,
+     0.5
+    ],
+    "8": [
+     1,
+     0.5
+    ],
+    "13": [
+     1,
+     0.5
+    ],
+    "16": [
+     1,
+     0.5
+    ],
+    "10": [
+     1,
+     0.5
+    ],
+    "11": [
+     1,
+     0.5
+    ],
+    "12": [
+     1,
+     0.5
+    ]
+   },
+   "nivelMin": 93,
+   "nivelMax": 150,
+   "distMin": 1650.0,
+   "distMax": 5000.0,
+   "forcaMin": 1.0,
+   "forcaMax": 5.0,
+   "classe": "elite",
+   "forcaPorTier": [
+    0.0604,
+    0.188,
+    0.3021,
+    0.5236,
+    0.8125
+   ]
+  },
+  "Yeti": {
+   "vida": 250.0,
+   "dano": 45.0,
+   "fogo": 100.0,
+   "xp": 250,
+   "boss": false,
+   "tipo": "npc",
+   "resist": {
+    "3": [
+     1,
+     5.0
+    ],
+    "5": [
+     1,
+     5.0
+    ],
+    "4": [
+     1,
+     5.0
+    ],
+    "16": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 70,
+   "distMin": 200.0,
+   "distMax": 3000.0,
+   "forcaMin": 0.30000001192092896,
+   "forcaMax": 2.0
+  },
+  "Zerath": {
+   "vida": 375.0,
+   "dano": 15.0,
+   "fogo": 100.0,
+   "xp": 40,
+   "boss": false,
+   "tipo": "inimigo",
+   "resist": {
+    "4": [
+     1,
+     0.0
+    ]
+   },
+   "nivelMin": 1,
+   "nivelMax": 55,
+   "distMin": 300.0,
+   "distMax": 2500.0,
+   "forcaMin": 0.20000000298023224,
+   "forcaMax": 5.0,
+   "forcaPorTier": [
+    0.3194,
+    1.0297,
+    4.4,
+    5.0,
+    5.0
+   ]
+  }
+ },
+ "itens": {
+  "Alien Shield": {
+   "durabilidade": 500,
+   "preco": 500,
+   "armadura": 18,
+   "vida": 50
+  },
+  "Amber Armor": {
+   "durabilidade": 6000,
+   "preco": 225,
+   "armadura": 56.0,
+   "vida": 245,
+   "bonus": {
+    "BowDamage": 45.5,
+    "GunDamage": 45.5,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Amber Boots": {
+   "durabilidade": 4500,
+   "preco": 175,
+   "armadura": 32.0,
+   "vida": 140,
+   "bonus": {
+    "BowDamage": 26.0,
+    "GunDamage": 26.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Amber Helmet": {
+   "durabilidade": 5000,
+   "preco": 190,
+   "armadura": 32.0,
+   "vida": 140,
+   "bonus": {
+    "BowDamage": 26.0,
+    "GunDamage": 26.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Amber Pants": {
+   "durabilidade": 5500,
+   "preco": 200,
+   "armadura": 40.0,
+   "vida": 175,
+   "bonus": {
+    "BowDamage": 32.5,
+    "GunDamage": 32.5,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Angelic Sword Strike": {
+   "durabilidade": 1,
+   "preco": 1,
+   "dano": {
+    "BowDamage": 10.0,
+    "LightningMagic": 2000.0
+   }
+  },
+  "Angelic Swords": {
+   "durabilidade": 150,
+   "preco": 200,
+   "dano": {
+    "SwordDamage": 60,
+    "LightningMagic": 50
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Arrow": {
+   "durabilidade": 1,
+   "preco": 2,
+   "dano": {
+    "BowDamage": 20
+   }
+  },
+  "Battle Axe": {
+   "durabilidade": 60,
+   "preco": 120,
+   "dano": {
+    "SwordDamage": 45,
+    "PoisonDamage": 20
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Blue Dragon Armor": {
+   "durabilidade": 7500,
+   "preco": 400,
+   "armadura": 45,
+   "bonus": {
+    "PetHealth": 250
+   }
+  },
+  "Bones Shield": {
+   "armadura": 8,
+   "vida": 0
+  },
+  "Bullet": {
+   "durabilidade": 1,
+   "preco": 1,
+   "dano": {
+    "GunDamage": 45
+   }
+  },
+  "Cosmic Armor": {
+   "durabilidade": 6000,
+   "preco": 900,
+   "armadura": 84.0,
+   "vida": 350,
+   "bonus": {
+    "BowDamage": 70.0,
+    "GunDamage": 70.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Cosmic Boots": {
+   "durabilidade": 4500,
+   "preco": 700,
+   "armadura": 48.0,
+   "vida": 200,
+   "bonus": {
+    "BowDamage": 40.0,
+    "GunDamage": 40.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Cosmic Helmet": {
+   "durabilidade": 5000,
+   "preco": 760,
+   "armadura": 48.0,
+   "vida": 200,
+   "bonus": {
+    "BowDamage": 40.0,
+    "GunDamage": 40.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Cosmic Pants": {
+   "durabilidade": 5500,
+   "preco": 800,
+   "armadura": 60.0,
+   "vida": 250,
+   "bonus": {
+    "BowDamage": 50.0,
+    "GunDamage": 50.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Crystal Sword": {
+   "durabilidade": 90,
+   "preco": 75,
+   "dano": {
+    "SwordDamage": 30,
+    "Magic": 25
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Dark Axe": {
+   "durabilidade": 90,
+   "preco": 160,
+   "dano": {
+    "SwordDamage": 70,
+    "DarkMagic": 40
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Dragon Armor": {
+   "durabilidade": 5000,
+   "preco": 125,
+   "armadura": 35.0,
+   "vida": 140,
+   "bonus": {
+    "BowDamage": 28.0,
+    "GunDamage": 28.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Dragon Boots": {
+   "durabilidade": 3500,
+   "preco": 75,
+   "armadura": 20.0,
+   "vida": 80,
+   "bonus": {
+    "BowDamage": 16.0,
+    "GunDamage": 16.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Dragon Fireball": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 30.0
+   }
+  },
+  "Dragon Helmet": {
+   "durabilidade": 4000,
+   "preco": 90,
+   "armadura": 20.0,
+   "vida": 80,
+   "bonus": {
+    "BowDamage": 16.0,
+    "GunDamage": 16.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Dragon Lord Fireball": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 1000.0
+   }
+  },
+  "Dragon Meteor": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "FireMagic": 50.0,
+    "RadialDamage": 5.0
+   }
+  },
+  "Dragon Pants": {
+   "durabilidade": 4500,
+   "preco": 100,
+   "armadura": 25.0,
+   "vida": 100,
+   "bonus": {
+    "BowDamage": 20.0,
+    "GunDamage": 20.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Dragon Shield": {
+   "armadura": 15,
+   "vida": 50
+  },
+  "Ember Sword": {
+   "durabilidade": 500,
+   "preco": 300,
+   "dano": {
+    "SwordDamage": 130,
+    "FireMagic": 40
+   }
+  },
+  "Emerald Dragon Armor": {
+   "durabilidade": 10000,
+   "preco": 450,
+   "armadura": 70,
+   "bonus": {
+    "PetHealth": 400
+   }
+  },
+  "Epic Shield": {
+   "durabilidade": 100,
+   "preco": 125,
+   "armadura": 12,
+   "vida": 0
+  },
+  "Epic Sword": {
+   "durabilidade": 90,
+   "preco": 60,
+   "dano": {
+    "SwordDamage": 45
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Explosive Arrow": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "BowDamage": 5.0,
+    "RadialDamage": 100.0
+   }
+  },
+  "Fire": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "FireMagic": 250.0
+   }
+  },
+  "Fire Arrow": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "BowDamage": 20,
+    "FireMagic": 12
+   }
+  },
+  "Fire Axe": {
+   "durabilidade": 90,
+   "preco": 150,
+   "dano": {
+    "SwordDamage": 70,
+    "FireMagic": 40
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Fire Magic": {
+   "durabilidade": 40,
+   "preco": 60,
+   "dano": {
+    "FireMagic": 45
+   }
+  },
+  "Fireworks": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "RadialDamage": 100.0,
+    "FireMagic": 100.0
+   }
+  },
+  "Gale Sword": {
+   "durabilidade": 500,
+   "preco": 320,
+   "dano": {
+    "SwordDamage": 170
+   }
+  },
+  "Goblin Armor": {
+   "durabilidade": 160,
+   "preco": 12,
+   "armadura": 8.8,
+   "vida": 0,
+   "bonus": {
+    "BowDamage": 0.0,
+    "GunDamage": 0.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Goblin Helmet": {
+   "durabilidade": 120,
+   "preco": 12,
+   "armadura": 5.0,
+   "vida": 0,
+   "bonus": {
+    "BowDamage": 0.0,
+    "GunDamage": 0.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Goblin Pants": {
+   "durabilidade": 130,
+   "preco": 12,
+   "armadura": 6.2,
+   "vida": 0,
+   "bonus": {
+    "BowDamage": 0.0,
+    "GunDamage": 0.0,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Golem Boss Rocks": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "EarthMagic": 200.0
+   }
+  },
+  "Great Sword": {
+   "durabilidade": 75,
+   "preco": 30,
+   "dano": {
+    "SwordDamage": 55
+   }
+  },
+  "Hand": {
+   "durabilidade": 0,
+   "preco": 0,
+   "dano": {
+    "NormalDamage": 3.0
+   }
+  },
+  "Hand Torch": {
+   "durabilidade": 10,
+   "preco": 2,
+   "dano": {
+    "NormalDamage": 1.0,
+    "FireMagic": 5.0
+   }
+  },
+  "Heavy Metal Swords": {
+   "durabilidade": 700,
+   "preco": 300,
+   "dano": {
+    "SwordDamage": 260
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Hunting Knife": {
+   "durabilidade": 50,
+   "preco": 10,
+   "dano": {
+    "SwordDamage": 12,
+    "PoisonDamage": 10
+   }
+  },
+  "Ice Axe": {
+   "durabilidade": 90,
+   "preco": 150,
+   "dano": {
+    "SwordDamage": 70,
+    "IceMagic": 40
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Long Sword": {
+   "durabilidade": 60,
+   "preco": 20,
+   "dano": {
+    "SwordDamage": 20
+   }
+  },
+  "Magic": {
+   "durabilidade": 40,
+   "preco": 45,
+   "dano": {
+    "DarkMagic": 45
+   }
+  },
+  "Magic Arrow": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "BowDamage": 20,
+    "Magic": 12
+   }
+  },
+  "Mashine Gun Bullet": {
+   "durabilidade": 1,
+   "preco": 1,
+   "dano": {
+    "GunDamage": 35
+   }
+  },
+  "Mech Rockets": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 50.0
+   }
+  },
+  "Meteor": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "FireMagic": 250.0,
+    "RadialDamage": 50.0
+   }
+  },
+  "Miner Helmet": {
+   "durabilidade": 5000,
+   "preco": 125,
+   "armadura": 15,
+   "vida": 60
+  },
+  "Old Dragon Armor": {
+   "durabilidade": 2500,
+   "preco": 300,
+   "armadura": 10,
+   "bonus": {
+    "PetHealth": 60
+   }
+  },
+  "Phoenix Boss Fireballs": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 50.0
+   }
+  },
+  "Phoenix Pet Fireballs": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 20.0
+   }
+  },
+  "Phoenix Shield": {
+   "durabilidade": 700,
+   "preco": 600,
+   "armadura": 25,
+   "vida": 100
+  },
+  "Phoenix Swords": {
+   "durabilidade": 200,
+   "preco": 250,
+   "dano": {
+    "SwordDamage": 60,
+    "FireMagic": 50
+   },
+   "armadura": 0,
+   "vida": 0
+  },
+  "Poisoned Arrow": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "BowDamage": 20,
+    "PoisonDamage": 12
+   }
+  },
+  "Red Dragon Armor": {
+   "durabilidade": 5000,
+   "preco": 350,
+   "armadura": 25,
+   "bonus": {
+    "PetHealth": 150
+   }
+  },
+  "Rockets": {
+   "durabilidade": 1,
+   "preco": 2,
+   "dano": {
+    "GunDamage": 10.0,
+    "RadialDamage": 100.0,
+    "FireMagic": 10.0
+   }
+  },
+  "Saw Shield": {
+   "armadura": 10,
+   "vida": 0
+  },
+  "Short Sword": {
+   "durabilidade": 50,
+   "preco": 10,
+   "dano": {
+    "SwordDamage": 14
+   }
+  },
+  "Skeletone Helmet": {
+   "durabilidade": 200,
+   "preco": 40,
+   "armadura": 10,
+   "vida": 0
+  },
+  "Snowballs": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "IceMagic": 25.0
+   }
+  },
+  "Spider Venom": {
+   "durabilidade": 1,
+   "preco": 10,
+   "dano": {
+    "PoisonDamage": 100.0
+   }
+  },
+  "Spikes Magic": {
+   "durabilidade": 50,
+   "preco": 75,
+   "dano": {
+    "EarthMagic": 40
+   }
+  },
+  "Sunshard": {
+   "durabilidade": 200,
+   "preco": 500,
+   "dano": {
+    "FireMagic": 150
+   }
+  },
+  "Sword": {
+   "durabilidade": 40,
+   "preco": 2,
+   "dano": {
+    "SwordDamage": 12
+   }
+  },
+  "TNT": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "RadialDamage": 100.0,
+    "FireMagic": 100.0
+   }
+  },
+  "Ted Bullet": {
+   "durabilidade": 1,
+   "preco": 2,
+   "dano": {
+    "BowDamage": 500.0
+   }
+  },
+  "Teleportation Arrow": {
+   "durabilidade": 1,
+   "preco": 5,
+   "dano": {
+    "BowDamage": 10
+   }
+  },
+  "Tentackle Magic": {
+   "durabilidade": 60,
+   "preco": 90,
+   "dano": {
+    "EarthMagic": 100
+   }
+  },
+  "Trident": {
+   "durabilidade": 50,
+   "preco": 135,
+   "dano": {
+    "LightningMagic": 50
+   }
+  },
+  "Warrior Armor": {
+   "durabilidade": 300,
+   "preco": 25,
+   "armadura": 26.2,
+   "vida": 88,
+   "bonus": {
+    "BowDamage": 13.1,
+    "GunDamage": 13.1,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Warrior Boots": {
+   "durabilidade": 200,
+   "preco": 25,
+   "armadura": 15.0,
+   "vida": 50,
+   "bonus": {
+    "BowDamage": 7.5,
+    "GunDamage": 7.5,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Warrior Pants": {
+   "durabilidade": 250,
+   "preco": 25,
+   "armadura": 18.8,
+   "vida": 62,
+   "bonus": {
+    "BowDamage": 9.4,
+    "GunDamage": 9.4,
+    "SwordDamage": 0,
+    "MagicDamage": 0
+   }
+  },
+  "Wizard Fireball": {
+   "durabilidade": 1,
+   "preco": 0,
+   "dano": {
+    "RadialDamage": 5.0,
+    "FireMagic": 100.0
+   }
+  },
+  "World Breaker": {
+   "durabilidade": 300,
+   "preco": 315,
+   "dano": {
+    "SwordDamage": 90,
+    "FireMagic": 50,
+    "LightningMagic": 50
+   },
+   "armadura": 0,
+   "vida": 0
+  }
+ }
+}

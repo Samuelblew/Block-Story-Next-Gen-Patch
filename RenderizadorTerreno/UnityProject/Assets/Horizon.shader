@@ -30,6 +30,7 @@ Shader "BlockStoryMod/Horizon"
             #include "UnityCG.cginc"
             #include "TerrainAtlas.hlsl"
             #include "CloudCommon.hlsl"
+            #include "WaterOptics.cginc"
 
             Texture2D _MainTex;
             SamplerState sampler_MainTex;
@@ -46,6 +47,8 @@ Shader "BlockStoryMod/Horizon"
             float4 _BSHorizonMaskOrigin;  // x, z do canto em chunks, tamanho, ativo
             float4 _BSHorizonHaze;      // x inicio, y fim, z forca
             float4 _BSHorizonFogColor;
+            float4 _BSWaterHue;         // _Hue do material da agua do jogo
+            float4 _BSWaterHorizon;     // _horizonColor do material da agua
             float4 _BSHorizonSqueeze;   // x inicio, y fim comprimido, z distancia maxima, w ativo
             Texture2D _BSTileAverage;   // cor media de cada tile, ponderada pelo alfa
             float4 _BSTileGrid;         // colunas, linhas, ativo
@@ -87,6 +90,11 @@ Shader "BlockStoryMod/Horizon"
                 float shade : TEXCOORD5;
                 nointerpolation float4 atlasST : TEXCOORD6;
                 nointerpolation float atlas : TEXCOORD7;
+                // Luz do ar acima da coluna (como a luz embutida do terreno real):
+                // rgb luz local, a acesso ao ceu (0..1). Ar da lua no espaco: ceu 4/16.
+                nointerpolation float4 baked : TEXCOORD8;
+                // Agua (face de cima): profundidade ate o fundo, 0 = sem fundo visivel.
+                nointerpolation float waterDepth : TEXCOORD9;
             };
 
             Varyings Vert(Attributes v)
@@ -122,8 +130,19 @@ Shader "BlockStoryMod/Horizon"
                 o.atlasST = st;
                 o.tile = TileOrigin(v.uv.y - atlas * 1024.0, st);
                 // Coordenadas em mundo: a textura repete por bloco como no terreno real.
-                o.faceUV = float3(FaceCoordinates(o.world, normal), v.color.a > 0.9 ? 1.0 : 0.0);
-                o.tint = DecodeTint(v.uv.x);
+                // Alfa: bit 7 agua, bits 3-6 ceu do ar. uv.x: parte inteira = luz RGB
+                // (3 bits cada), fracao = matiz (o DecodeTint so usa a fracao).
+                float alpha = round(v.color.a * 255.0);
+                float water = alpha >= 127.5 ? 1.0 : 0.0;
+                float sky = floor((alpha - water * 128.0) / 8.0 + 0.001);
+                float packedLight = floor(v.uv.x);
+                float3 local = float3(floor(packedLight / 64.0), floor(fmod(packedLight, 64.0) / 8.0), fmod(packedLight, 8.0));
+                // Mesma escala do terreno: soma de 4 blocos em 6 bits, lida como luz/16.
+                o.baked = float4(local * 2.0 / 16.0, sky / 16.0);
+                o.faceUV = float3(FaceCoordinates(o.world, normal), water);
+                // A fracao do vermelho da face de cima da agua traz a profundidade.
+                o.waterDepth = (water > 0.5 && normal.y > 0.5) ? round(frac(v.color.r * 4.0) * 64.0) : 0.0;
+                o.tint = DecodeTint(v.uv.x - packedLight);
                 // Luz embutida da face (0.70 a 0.92): igual nos tres canais.
                 o.shade = frac(v.color.g * 4.0);
                 return o;
@@ -191,17 +210,18 @@ Shader "BlockStoryMod/Horizon"
                 // media do tile em vez do pixel transparente (cinza) do atlas.
                 float3 near = detail.a < 0.5 ? average : detail.rgb;
                 float3 albedo = lerp(near, average, smoothstep(0.5, 2.0, footprint)) * i.tint;
-                // Agua: cor propria, como no Distant Horizons. O shader de agua do
-                // jogo nao usa o tile do atlas; o tom segue o do WaterSurface.
-                if (i.faceUV.z > 0.5)
-                    albedo = float3(0.12, 0.40, 0.44);
+                // Agua: o tile da face e o do FUNDO (a cor da agua sai do modelo da
+                // agua perto, mais abaixo).
 
                 // Mesma luz que o terreno real usa fora do alcance das sombras.
                 half night = saturate(-_BSSkyLight.w);
                 half lowSun = saturate(_BSSkyLight.w) * (1.0h - smoothstep(0.08h, 0.62h, _BSSkyLight.y));
                 half3 skyTint = lerp(half3(0.48h, 0.55h, 0.66h), half3(0.56h, 0.51h, 0.58h), lowSun);
                 skyTint = lerp(skyTint, half3(0.34h, 0.50h, 0.73h), night);
-                half3 ambientSky = max(_SunLight.rgb, 0) * skyTint * lerp(0.82h, 1.0h, saturate((i.shade - 0.7) / 0.22));
+                // Mesma conta do terreno real (TerrainForward): ceu pesado pelo acesso
+                // ao ceu do ar, luz local embutida somada, sol por sqrt(acesso).
+                half skyAccess = (half)saturate(i.baked.a);
+                half3 ambientSky = skyAccess * max(_SunLight.rgb, 0) * skyTint * lerp(0.82h, 1.0h, saturate((i.shade - 0.7) / 0.22));
 
                 float3 normal = normalize(i.normal);
                 float3 direction = normalize(_WorldSpaceLightPos0.xyz);
@@ -234,63 +254,76 @@ Shader "BlockStoryMod/Horizon"
                 directStrength *= lerp(1.0h, 0.08h, (half)shadowed);
                 #endif
                 directStrength *= (half)CloudShadow(i.world, direction);
-                float3 result = albedo * max(ambientSky * 1.3h, 0.025h) + albedo * sunColor * facing * 0.64h * directStrength;
+                float3 result = albedo * max((half3)i.baked.rgb + ambientSky * 1.3h, 0.025h)
+                    + albedo * sunColor * facing * 0.64h * directStrength * (skyAccess > 0.01h ? 1.0h : 0.0h);
                 // Luz do sol espalhada pela atmosfera (mesma do TerrainForward).
-                result += albedo * sunColor * directStrength * (0.62 + 0.38 * saturate(normal.y * 0.5 + 0.5)) * 0.17;
+                result += albedo * sunColor * directStrength * skyAccess * (0.62 + 0.38 * saturate(normal.y * 0.5 + 0.5)) * 0.17;
 
                 if (i.faceUV.z > 0.5)
                 {
-                    // Agua distante: escurece o fundo e reflete o ceu no angulo raso.
-                    // Mesmo modelo da agua perto (WaterSurface): ceu em degrade pelo
-                    // raio refletido, Fresnel com realce e brilho do sol nas ondas.
+                    // Agua distante com o mesmo modelo da agua perto (WaterSurface),
+                    // como o Bliss faz no DH translucido: o fundo, iluminado pela luz
+                    // que atravessa a agua, atenuado pela espessura vista; por cima o
+                    // ceu refletido com Fresnel e o brilho do sol nas mesmas ondas.
                     float3 toEye = normalize(_WorldSpaceCameraPos - i.world);
-                    float2 wp = i.world.xz;
-                    float wt = _Time.y;
-                    float2 wave = float2(sin(wp.x * 0.21 + wp.y * 0.13 + wt * 0.9), cos(wp.y * 0.19 - wp.x * 0.11 + wt * 0.7));
-                    float waveFade = 1.0 - smoothstep(0.5, 6.0, footprint);
-                    float3 wn = normalize(float3(wave.x * 0.035 * waveFade, 1.0, wave.y * 0.035 * waveFade));
+                    half3 airLight = (half3)i.baked.rgb + (half)i.baked.a * max(_SunLight.rgb, 0);
+                    half lightLevel = saturate(max(airLight.r, max(airLight.g, airLight.b)));
+                    half3 waterTint = max((half3)_BSWaterHue.rgb, half3(0.16h, 0.38h, 0.45h));
+                    half3 waterColor = waterTint * half3(0.055h, 0.19h, 0.23h) * lerp(0.42h, 1.12h, lightLevel);
+
+                    float depthBlocks = i.waterDepth;
+                    bool seabed = depthBlocks > 0.5 && depthBlocks < 39.5 && normal.y > 0.5;
+                    half3 behind = 0;
+                    float thickness = 28.0;
+                    if (seabed)
+                    {
+                        // Espessura pelo raio de visao, como a agua perto (profundidade da
+                        // cena menos a da superficie).
+                        thickness = min(depthBlocks / max(toEye.y, 0.08), 28.0);
+                        // Luz no fundo: a agua tira (15, 3, 15, 6) + 1 por bloco e tem luz
+                        // propria (0, 4, 4, 4) -- a mesma propagacao do jogo.
+                        float skyAir = i.baked.a * 16.0;
+                        float floorSky = max(skyAir - 7.0 * depthBlocks, min(skyAir, 4.0)) / 16.0;
+                        float3 floorLocal = max(i.baked.rgb * 16.0 - float3(16.0, 4.0, 16.0) * depthBlocks, float3(0.0, 4.0, 4.0)) / 16.0;
+                        half3 floorAmbient = (half)floorSky * max(_SunLight.rgb, 0) * skyTint * 1.3h;
+                        behind = albedo * max((half3)floorLocal + floorAmbient, 0.025h)
+                            + albedo * sunColor * saturate(direction.y) * 0.64h * directStrength
+                            * sqrt(saturate((half)floorSky / max(skyAccess, 0.01h)));
+                    }
+                    half3 transmission = exp(-half3(0.30h, 0.105h, 0.060h) * (half)thickness);
+                    half3 refracted = behind * transmission + waterColor * (1.0h - transmission);
+
+                    float detail = 1.0 - smoothstep(0.16, 0.65, footprint);
+                    float2 slope = WaterWaveSlope(i.world.xz, _Time.y, detail);
+                    float3 wn = normal.y > 0.5 ? normalize(float3(slope.x, 1.0, slope.y)) : normal;
+                    half facingEye = saturate(dot(toEye, wn));
+                    half fresnel = AirWaterFresnel(facingEye, 0.055);
                     float3 r = reflect(-toEye, wn);
-                    float c = saturate(dot(toEye, wn));
-                    // Mesmo indice da agua perto com raios (0.055): mais corpo, menos espelho.
-                    float fresnel = 0.055 + 0.945 * pow(1.0 - c, 5.0);
                     half skyAmount = smoothstep(-0.1h, 0.72h, (half)r.y);
                     half brightness = lerp(0.36h, 1.0h, saturate(max(_SunLight.r, _SunLight.g)));
-                    half3 daySky = lerp(_BSHorizonFogColor.rgb, half3(0.26h, 0.54h, 0.82h), skyAmount) * brightness;
+                    half3 horizonSky = any(_BSWaterHorizon.rgb > 0.0) ? (half3)_BSWaterHorizon.rgb : (half3)_BSHorizonFogColor.rgb;
+                    half3 daySky = lerp(horizonSky, half3(0.26h, 0.54h, 0.82h), skyAmount) * brightness;
                     half3 moonSky = lerp(half3(0.04h, 0.06h, 0.10h), half3(0.38h, 0.50h, 0.74h), skyAmount);
-                    float3 reflection = lerp(daySky, moonSky, night);
-                    #if 0
-                    // (Desligado: o raio rasante batia em quase tudo e trocava o ceu por
-                    // terra escura, deixando a agua azul-marinho opaca.)
-                    float mirrored = 0;
-                    if (lane == 0 && _BSFarParams.x > 0.5 && r.y > 0.0)
-                    {
-                        RayDesc rr;
-                        rr.Origin = i.world + float3(0, 0.6, 0);
-                        rr.Direction = r;
-                        rr.TMin = 1.0;
-                        rr.TMax = min(_BSFarParams.z, 4000.0);
-                        RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
-                        rq.TraceRayInline(_BSFarAccel, RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH, 0xFF, rr);
-                        rq.Proceed();
-                        if (rq.CommittedStatus() == COMMITTED_TRIANGLE_HIT)
-                            mirrored = 1.0 - saturate(rq.CommittedRayT() / 4000.0) * 0.6;
-                    }
-                    mirrored = QuadReadLaneAt(mirrored, 0);
-                    float3 land = max(ambientSky, 0.025h) * float3(0.30, 0.36, 0.26) + sunColor * 0.12 * directStrength;
-                    reflection = lerp(reflection, lerp(land, _BSHorizonFogColor.rgb, 0.35), mirrored);
-                    #endif
-                    result = lerp(result * 1.1, reflection, saturate(fresnel));
-                    float3 halfDir = normalize(direction + toEye);
-                    float rough = lerp(0.013, 0.05, saturate(footprint * 0.2));
-                    float align = saturate(dot(wn, halfDir));
-                    float lobe = 1.0 - align * align * (1.0 - rough);
-                    result += sunColor * saturate(rough * 0.022 / max(lobe * lobe, 0.0001)) * 0.5 * directStrength;
-                }
+                    half3 reflection = lerp(daySky, moonSky, night) * lerp(0.18h, 1.0h, saturate(lightLevel * 2.0h));
 
-                half peak = max(result.r, max(result.g, result.b));
-                half excess = max(peak - 0.78h, 0.0h);
-                half compressed = min(peak, 0.78h) + excess / (1.0h + excess / 0.22h);
-                result *= compressed / max(peak, 0.001h);
+                    half lightEnergy = abs(_BSSkyLight.w);
+                    half3 glintTint = _BSSkyLight.w < 0.0 ? half3(0.45h, 0.66h, 1.0h) : half3(1.0h, 0.76h, 0.45h);
+                    float3 halfway = normalize(toEye + _BSSkyLight.xyz + float3(0, 0.0001, 0));
+                    float alignment = saturate(dot(wn, halfway));
+                    float roughnessSquared = lerp(0.013, 0.032, saturate(footprint));
+                    float lobe = 1.0 - alignment * alignment * (1.0 - roughnessSquared);
+                    half glint = saturate(roughnessSquared * 0.022 / max(lobe * lobe, 0.0001))
+                        * saturate(dot(wn, _BSSkyLight.xyz) * 3.0) * lightEnergy * (half)CloudShadow(i.world, direction);
+                    result = lerp(refracted, reflection, fresnel) + glintTint * glint * 0.72h;
+                }
+                else
+                {
+                    // So o chao: a agua perto tambem nao comprime os realces.
+                    half peak = max(result.r, max(result.g, result.b));
+                    half excess = max(peak - 0.78h, 0.0h);
+                    half compressed = min(peak, 0.78h) + excess / (1.0h + excess / 0.22h);
+                    result *= compressed / max(peak, 0.001h);
+                }
 
                 float distanceToEye = distance(i.world.xz, _WorldSpaceCameraPos.xz);
                 float t = saturate((distanceToEye - _BSHorizonHaze.x) / max(1.0, _BSHorizonHaze.y - _BSHorizonHaze.x));

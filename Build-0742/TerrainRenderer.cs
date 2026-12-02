@@ -88,6 +88,88 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         if (Config.Bind("Liquidos", "Agua e lava finitas", true,
             "Agua/lava/pantano com volume: escorrem, nivelam e nao se multiplicam. Desligado: logica original do jogo.").Value)
             FiniteLiquids.Install(Logger);
+        if (Config.Bind("Mobs", "Ativo", true, "Ajustes de comportamento dos mobs (estilo Minecraft). Desligado: tudo original.").Value)
+            MobTweaks.Install(Logger,
+                Config.Bind("Mobs", "Simular fora da tela", true,
+                    "Mobs perto do jogador (48 blocos) continuam se mexendo mesmo fora da tela (o jogo os congelava, ate no ar).").Value,
+                Config.Bind("Mobs", "Cerebro (Hz)", 10, "Quantas vezes por segundo a IA decide (jogo: 2).").Value,
+                Config.Bind("Mobs", "Giro (graus/s)", 540f, "Velocidade de giro dos mobs no chao. 0 = original (curvas largas).").Value,
+                Config.Bind("Mobs", "Passeio estilo Minecraft", true,
+                    "Ficam parados olhando em volta/para o jogador e andam curtas distancias (jogo: andam 10-30 s sem parar).").Value,
+                Config.Bind("Mobs", "Knockback por tempo", true, "Empurrao igual em qualquer FPS (o jogo aplicava por frame).").Value,
+                Config.Bind("Mobs", "Distancia minima do spawn", 24f,
+                    "Spawn natural nao acontece mais perto que isso do jogador nem dentro de blocos. 0 = original.").Value);
+        if (Config.Bind("Combate", "Ativo", true,
+                "Rebalanceamento (fundacao): armadura percentual e valores de BepInEx/config/BlockStory/balanceamento.json.").Value)
+            CombatBalance.Install(Logger,
+                Config.Bind("Combate", "Armadura percentual", true,
+                    "Dano x 100/(100+armadura) em todo dano de combate (o jogo subtraia a armadura so no dano Normal, com minimo de 5).").Value,
+                Config.Bind("Combate", "Escala da armadura", 1f,
+                    "Multiplica a armadura na formula percentual (1 = valor do item).").Value);
+        if (Config.Bind("Baus", "Tabela por tier", true,
+                "Baus novos do mundo sorteiam da tabela baus do balanceamento.json pelo tier do lugar, sem lixo e com durabilidade cheia. Desligado: original.").Value)
+            ChestRules.Install(Logger);
+        if (Config.Bind("Receitas", "Liberar receitas de quest diaria", true,
+                "Receitas que so saiam de quest diaria liberam ao concluir o pre-requisito dela (lista receitas no balanceamento.json).").Value)
+            RecipeUnlocks.Install(Logger, CombatBalance.Recipes);
+        if (Config.Bind("Receitas", "Receitas trocadas", true,
+                "Receitas reescritas pelo mod (secao receitasNovas do balanceamento.json), ex.: Heavy Metal Swords com materiais do espaco.").Value)
+            RecipeOverrides.Install(Logger, CombatBalance.NewRecipes);
+        if (Config.Bind("Pets", "Rebalancear pets", true,
+                "Vida/dano dos pets pela curva do balanceamento.json (secao pets) e armadura de pet percentual. Desligado: original.").Value)
+            PetRules.Install(Logger, CombatBalance.Pets, Config.Bind("Pets", "Armadura percentual", true,
+                "Armadura do pet reduz dano x 100/(100+armadura) em todo dano de combate (o jogo subtraia so no dano Normal).").Value);
+        if (Config.Bind("Diarias", "Sem presente diario de login", true,
+                "O presente diario de login nao aparece (as receitas das conquistas de presente liberam pela progressao).").Value)
+            NoDailies.Install(Logger);
+        if (Config.Bind("Quests", "Retrabalhar quests diarias", true,
+                "Quests diarias repetem por dia do jogo (nao do calendario) e dao o melhor mais cedo (secao quests do balanceamento.json).").Value)
+            QuestRework.Install(Logger, CombatBalance.Quests, Config.Bind("Quests", "Minutos de jogo para repetir", 12f,
+                "Tempo de jogo ate uma quest repetivel voltar (12 = um dia do jogo).").Value);
+        CustomMobs.Install(Path.GetDirectoryName(Info.Location), Logger);
+        SpiffoContent.Install(Logger);
+        BlobShadows.Install(Logger);
+        if (Config.Bind("Debug", "Painel de balanceamento", true,
+                "Painel temporario de teste: jogador, mobs perto e pets com os numeros aplicados.").Value)
+            DebugPanel.Install(Config.Bind("Debug", "Tecla do painel de testes", "Insert",
+                "Nome da tecla (Input System). F9 e do DynamicLighting.").Value, Logger);
+        if (Config.Bind("Progressao", "Dano so da arma", true,
+                "Pontos de nivel nao somam dano de espada/magia/arco/arma; os ja gastos voltam como pontos livres. Desligado: original.").Value)
+            ProgressionRules.Install(Logger,
+                Config.Bind("Progressao", "Teto de pontos em vida", 40,
+                    "Cada ponto da +10 de vida (base 100). 40 pontos = 500 de vida pelos niveis; o resto vem do conjunto de armadura do tier.").Value,
+                Config.Bind("Progressao", "Teto de pontos em mana", 60,
+                    "Cada ponto da +10 de mana (base 100). 60 pontos = 700 de mana.").Value,
+                Config.Bind("Progressao", "Teto de pontos em folego", 20,
+                    "Cada ponto da +5 s de folego (base 30). 20 pontos = 130 s.").Value);
+        if (Config.Bind("Bosses", "Diretor de boss", true,
+                "Alcance simetrico (boss que nao te alcanca nao leva dano seu) e pet caido em vez de morto para boss. Desligado: original.").Value)
+            BossRules.Install(Logger,
+                Config.Bind("Pets", "Segundos de pet abatido", 30f,
+                    "Em vez de morrer, o pet fica abatido (invulneravel, deitado, nenhum inimigo o mira) e levanta depois desse tempo com 35% da vida.").Value,
+                Config.Bind("Pets", "Pet cai em vez de morrer (qualquer dano)", true,
+                    "Qualquer golpe fatal deixa o pet caido. Desligado: so contra boss.").Value,
+                Config.Bind("Pets", "Minutos para reviver pet morto", 2f,
+                    "Se o pet morrer por algum caminho especial: espera de relogio (o jogo usava 1 h ou diamante).").Value);
+        if (Config.Bind("Itens", "Ativo", true, "Ajustes de seguranca dos itens (estilo Minecraft). Desligado: tudo original.").Value)
+            ItemTweaks.Install(Logger,
+                Config.Bind("Itens", "Devolver item do cursor", true,
+                    "Fechar o inventario com item na mao devolve o item (o jogo o jogava no chao).").Value,
+                Config.Bind("Itens", "Tempo no chao (s)", 300f,
+                    "Quanto um item dura no chao (jogo: 60 s; itens da morte 3x). 0 = original.").Value,
+                Config.Bind("Itens", "Fisica fora da tela", true,
+                    "Itens continuam caindo/parando fora da tela (o jogo os congelava no ar).").Value,
+                Config.Bind("Itens", "Juntar itens iguais", true, "Itens iguais proximos no chao viram um monte so.").Value,
+                Config.Bind("Itens", "Comer ao pegar", false,
+                    "Comida encostada e comida na hora quando ha fome/ferimento (jogo). Desligado: vai para o inventario.").Value,
+                Config.Bind("Itens", "Salvar itens do chao", true,
+                    "Itens no chao sao salvos com o inventario e voltam ao entrar no mundo.").Value,
+                Config.Bind("Itens", "Inventario sincronizado com o mundo", true,
+                    "Grava o inventario logo depois que o mundo grava chunks (o jogo: so no autosave de 5 min).").Value,
+                Config.Bind("Itens", "Itens 3D girando", true,
+                    "Itens no chao em 3D (icone extrudado), girando e flutuando, com copias para montes (como no Minecraft).").Value,
+                Config.Bind("Itens", "Empurrar para fora de blocos", true,
+                    "Item dentro de um bloco sai pelo lado livre mais proximo (como no Minecraft).").Value);
         LevelTweaks.Install(Logger, Config.Bind("Nivel", "XP maximo por nivel", 169,
             "Teto de XP para subir um nivel (a curva do jogo segue ate esse valor).").Value);
 
@@ -130,6 +212,8 @@ public sealed class TerrainRenderer : BaseUnityPlugin
             "F5-F12 como atalhos. Tudo tambem esta no menu ESC > Graficos.");
         skyOn = Config.Bind("Ceu", "Ceu do mod", true,
             "Ceu atmosferico, sol, lua com fases e estrelas no lugar da textura do jogo.");
+        spaceSunElevation = Config.Bind("Ceu", "Altura do sol no espaco", 50f,
+            "Elevacao (graus) do sol do espaco. O jogo o deixa a pino (90): sem luz nas paredes e sombras retas. 90 = como o jogo.");
         cloudsOn = Config.Bind("Ceu", "Nuvens volumetricas", true,
             "Nuvens em volume guiadas pelo clima do jogo, com sombra no chao.");
         cloudThickness = Config.Bind("Ceu", "Espessura das nuvens", 100f,
@@ -233,6 +317,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
     private bool testRain;
     private ConfigEntry<bool> skyOn;
     private ConfigEntry<bool> cloudsOn;
+    private ConfigEntry<float> spaceSunElevation;
     private ConfigEntry<float> cloudBase;
     private ConfigEntry<float> cloudThickness;
     private readonly List<Material> characterMaterials = new List<Material>();
@@ -390,6 +475,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                     bundle.LoadAsset<Shader>("Assets/Clouds.shader"), message => Logger.LogInfo(message));
                 motionVectors = bundle.LoadAsset<Shader>("Assets/MotionVectors.shader");
                 horizonShader = bundle.LoadAsset<Shader>("Assets/Horizon.shader");
+                ItemVisuals.Shader = bundle.LoadAsset<Shader>("Assets/ItemDrop.shader");
                 horizon.SetShader(horizonShader);
                 pathShader = bundle.LoadAsset<ComputeShader>("Assets/PathTrace.compute");
                 screenShader = bundle.LoadAsset<ComputeShader>("Assets/ScreenLight.compute");
@@ -434,6 +520,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         Logger.LogInfo("Sombras solares: " + ActiveShadowDistance() + " blocos, duas cascatas, mapa " + ShadowMapSize() + ".");
         QualitySettings.shadows = ShadowQuality.All;
         enabledRenderer = true;
+        BlobShadows.Set(true);
         ReplaceTerrainMaterials();
         ConfigureChunkShadows();
         nextScan = Time.unscaledTime + 0.5f;
@@ -541,6 +628,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         }
         Shader.SetGlobalVector("_BSRtFeatures", new Vector4(farRaysOn.Value ? 1f : 0f, glossOn.Value ? 1f : 0f, 0f, 0f));
         horizon.Update(camera);
+        Shader.SetGlobalVector(LayerSkyId, new Vector4(horizon.LayerSky / 16f, horizon.LayerSky / 15f, 0f, 0f));
         if (rays)
         {
             // Os shaders com raios sempre leem _BSFarAccel: sem horizonte pronto, a
@@ -612,8 +700,14 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         screenLight.SunDirection = sky;
         screenLight.SunColor = KeyColor(sky, light);
         // x1.3: mesmo ganho do ceu no TerrainForward (luz ambiente mais aberta).
-        screenLight.Sky = Multiply(Max0(sunLight), SkyTint(sky)) * 1.3f;
+        // Ceu da camada: na lua (espaco-1/2) o ar aberto grava ceu 4 e o ambiente do
+        // terreno fica em 4/16; os raios usam o mesmo brilho (antes viam ceu cheio e o
+        // terreno perto ficava ~4x mais claro que o de longe e o horizonte).
+        float layerSky = horizon.LayerSky / 15f;
+        screenLight.Sky = Multiply(Max0(sunLight), SkyTint(sky)) * (1.3f * layerSky);
     }
+
+    private static readonly int LayerSkyId = Shader.PropertyToID("_BSLayerSky");
 
     // ------------------------------------------------------------------ acoes
     // Usadas pelos atalhos e pelo menu ESC > Graficos.
@@ -888,6 +982,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         if (linear)
             sunLight = sunLight.linear;
         skySystem.CloudsOn = cloudsOn.Value;
+        skySystem.SpaceSunElevation = spaceSunElevation.Value;
         skySystem.CloudBase = cloudBase.Value;
         skySystem.CloudThickness = cloudThickness.Value;
         skySystem.Update(camera, KeyColor(sky, light), Multiply(Max0(sunLight), SkyTint(sky)) * 1.3f);
@@ -979,6 +1074,10 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                 key = manager.moonLight;
                 useMoon = true;
             }
+            // Espaco: o jogo apaga sol e lua e acende uma luz fixa (spaceLight). Ela
+            // e o sol de la: luz direta, sombra, brilho na agua e raios.
+            else if (CanLightTerrain(manager.spaceLight))
+                key = manager.spaceLight;
             if (useMoon)
                 HoldSun(manager.sunLight);
             else
@@ -1266,6 +1365,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         QualitySettings.shadowResolution = previousShadowResolution;
         Shader.SetGlobalFloat(SunShadowRange, 0f);
         enabledRenderer = false;
+        BlobShadows.Set(false);
         if (previousLightingPlugin != null)
         {
             previousLightingPlugin.enabled = true;

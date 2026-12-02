@@ -7,6 +7,8 @@
 float4 _BSSkySun;      // xyz direcao ao sol, w intensidade
 float4 _BSSkyMoon;     // xyz direcao a lua, w fase (0 nova, 0.5 cheia)
 float4 _BSSkyStars;    // x angulo do ceu (rad), y exposicao, z ativo
+float4 _BSSkySpace;    // xyz direcao ao sol do espaco (spaceLight do jogo), w intensidade (0 fora do espaco)
+float4 _BSSkySpaceColor;
 
 #ifndef UNITY_PI
 #define UNITY_PI 3.14159265

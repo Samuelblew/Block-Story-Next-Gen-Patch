@@ -28,6 +28,10 @@ New-Item -ItemType Directory -Force $plugin | Out-Null
 Copy-Item "$root\Build-0742\bin\TerrainRenderer.dll" $plugin
 Copy-Item "$root\RenderizadorTerreno\UnityProject\BuiltBundles\blockstory-terrain" $plugin
 Copy-Item "$root\RenderizadorTerreno\UnityProject\BuiltBundles\blockstory-terrain.manifest" $plugin
+Copy-Item "$root\RenderizadorTerreno\UnityProject\BuiltBundles\blockstory-mobs" $plugin
+# Numeros do rebalanceamento (mobs, itens, pets, baus, quests).
+New-Item -ItemType Directory -Force "$out\BepInEx\config\BlockStory" | Out-Null
+Copy-Item "$root\Release-Files\config\balanceamento.json" "$out\BepInEx\config\BlockStory"
 # DLSS: a ponte + so o recurso de super resolucao do Streamline (o mod nao usa
 # geracao de quadros nem reconstrucao de raios: ~110 MB a menos).
 $sl = "$root\RenderizadorTerreno\Native\Streamline\bin"

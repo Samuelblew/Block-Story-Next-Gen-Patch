@@ -31,6 +31,11 @@ internal sealed class HorizonLod
     private ConfigEntry<int> threads;
     private ConfigEntry<float> haze;
     private ConfigEntry<bool> useCache;
+    private ConfigEntry<int> memoryLimit;
+    // Memoria das malhas na GPU. Passando do teto, o detalhe e o alcance caem
+    // (pressao); folgando, voltam. Sem isso o espaco estourava a memoria de video.
+    private long meshBytes;
+    private int pressure;
     private System.Action<string> report;
     private float reach;
     private float shownReach = -1f;
@@ -41,6 +46,11 @@ internal sealed class HorizonLod
     private readonly ChunkArchive archive = new ChunkArchive();
     private HorizonCache cache;
     private int terrainLayer;
+    // Camadas do mundo (terra, ceu, espaco, hades) e o cache de cada uma.
+    private List<HorizonBand> bands = new List<HorizonBand>();
+    private HorizonCache[] bandCaches = new HorizonCache[0];
+    private readonly HashSet<int> visibleBands = new HashSet<int>();
+    private string shownBands = "";
 
     // Chunks carregados pelo jogo, em coordenadas de chunk.
     private readonly HashSet<Vector3Int> live = new HashSet<Vector3Int>();
@@ -64,7 +74,7 @@ internal sealed class HorizonLod
     private readonly ConcurrentQueue<string> workerLog = new ConcurrentQueue<string>();
     private volatile int token;
     private volatile bool paused;
-    private volatile float cameraX, cameraZ;
+    private volatile float cameraX, cameraY, cameraZ;
     private int workerCount;
     private int sampleErrors;
 
@@ -104,6 +114,9 @@ internal sealed class HorizonLod
                 new AcceptableValueRange<float>(0f, 1f)));
         useCache = config.Bind("Horizonte", "Cache", true,
             "Guarda as secoes geradas em BepInEx/cache/horizonte para reabrir o mundo sem gerar de novo.");
+        memoryLimit = config.Bind("Horizonte", "Memoria maxima (MB)", 1536,
+            new ConfigDescription("Teto da memoria de video das malhas do horizonte. Passando dele, o detalhe e o alcance caem sozinhos.",
+                new AcceptableValueRange<int>(256, 8192)));
         quality.SettingChanged += (_, __) => nextSelect = 0f;
         Apply(distance != null ? distance.Value : 2000f, false);
     }
@@ -173,7 +186,8 @@ internal sealed class HorizonLod
         int pending;
         lock (queueGate)
             pending = queue.Count;
-        return "Secoes prontas: " + ready + "/" + wantedList.Count + ", na fila: " + pending +
+        return "Secoes prontas: " + ready + "/" + wantedList.Count + ", malhas " + (meshBytes >> 20) + " MB" +
+               (pressure > 0 ? " (reducao " + pressure + "/8)" : "") + ", na fila: " + pending +
                ", threads: " + workerCount + ", chunks salvos: " + archive.SavedChunks + (archive.Ready ? "" : " (lendo)");
     }
 
@@ -212,9 +226,14 @@ internal sealed class HorizonLod
 
     public bool Suppressed { get; set; }
 
+    // Ceu aberto (0..15) da camada onde a camera esta (ver HorizonBand.OpenSkyAt).
+    public int LayerSky { get; private set; } = 15;
+
     public void Update(Camera camera)
     {
         FlushWorkerLog();
+        if (camera != null)
+            LayerSky = HorizonBand.OpenSkyAt(bands, camera.transform.position.y);
         if (camera == null || reach <= 0f)
         {
             Hide();
@@ -235,9 +254,11 @@ internal sealed class HorizonLod
         paused = false;
         Vector3 place = camera.transform.position;
         cameraX = place.x;
+        cameraY = place.y;
         cameraZ = place.z;
+        bool bandsChanged = UpdateVisibleBands(place.y);
         Vector2 moved = new Vector2(place.x - selectedAt.x, place.z - selectedAt.z);
-        if (now >= nextSelect || moved.sqrMagnitude > 16f * 16f)
+        if (now >= nextSelect || moved.sqrMagnitude > 16f * 16f || bandsChanged)
         {
             nextSelect = now + 0.5f;
             selectedAt = place;
@@ -340,10 +361,17 @@ internal sealed class HorizonLod
             seed = persistence.GetType().GetProperty("seed", BindingFlags.Instance | BindingFlags.Public)?.GetValue(persistence) as string;
         }
         archive.Open(folder);
-        cache = folder != null
-            ? new HorizonCache(Path.Combine(Path.Combine(Paths.CachePath, "horizonte"), WorldId(folder, seed)),
-                typeof(Chunk).Assembly.ManifestModule.ModuleVersionId)
-            : null;
+        string cacheRoot = folder != null ? Path.Combine(Path.Combine(Paths.CachePath, "horizonte"), WorldId(folder, seed)) : null;
+        System.Guid gameVersion = typeof(Chunk).Assembly.ManifestModule.ModuleVersionId;
+        cache = cacheRoot != null ? new HorizonCache(cacheRoot, gameVersion) : null;
+        bands = HorizonBand.For(worldGenerator);
+        bandCaches = new HorizonCache[bands.Count];
+        for (int i = 0; i < bands.Count; i++)
+            bandCaches[i] = cacheRoot == null ? null
+                : bands[i].Surface ? cache
+                : new HorizonCache(Path.Combine(cacheRoot, "camada-v2-" + bands[i].Name), gameVersion);
+        visibleBands.Clear();
+        shownBands = "";
         if (worldGenerator == null)
         {
             report?.Invoke("Horizonte: gerador do mundo nao encontrado em " + world.GetType().Name + ".");
@@ -383,6 +411,8 @@ internal sealed class HorizonLod
         foreach (var section in sections.Values)
             section.Destroy();
         sections.Clear();
+        meshBytes = 0;
+        pressure = 0;
         if (farAccel != null)
             farAccel.ClearInstances();
         farCount = 0;
@@ -393,6 +423,11 @@ internal sealed class HorizonLod
         selection.Clear();
         archive.Close();
         cache = null;
+        waterMaterial = null;
+        bandCaches = new HorizonCache[0];
+        bands = new List<HorizonBand>();
+        visibleBands.Clear();
+        shownBands = "";
         boundWorld = null;
         worldGenerator = null;
         workerCount = 0;
@@ -449,9 +484,17 @@ internal sealed class HorizonLod
         int minX = Mathf.FloorToInt((place.x - limit) / span), maxX = Mathf.FloorToInt((place.x + limit) / span);
         int minZ = Mathf.FloorToInt((place.z - limit) / span), maxZ = Mathf.FloorToInt((place.z + limit) / span);
         float split = quality != null ? quality.Value : 2f;
-        for (int sx = minX; sx <= maxX; sx++)
-        for (int sz = minZ; sz <= maxZ; sz++)
-            Visit(top, sx, sz, place, limit, split);
+        UpdatePressure();
+        foreach (int band in visibleBands)
+        {
+            // Camadas abaixo da do jogador: um nivel mais grosso (4x menos secoes).
+            float bandSplit = band == ownBand ? split : Mathf.Max(1f, split - 1f);
+            bandSplit = Mathf.Max(1f, bandSplit - 0.25f * pressure);
+            float bandLimit = limit / (1f + (band == ownBand ? 0.15f : 0.5f) * pressure);
+            for (int sx = minX; sx <= maxX; sx++)
+            for (int sz = minZ; sz <= maxZ; sz++)
+                Visit(top, sx, sz, band, place, bandLimit, bandSplit);
+        }
 
         wantedList.Clear();
         foreach (var key in selection)
@@ -473,9 +516,9 @@ internal sealed class HorizonLod
         retireDirty = true;
     }
 
-    private void Visit(int level, int sx, int sz, Vector3 place, float limit, float split)
+    private void Visit(int level, int sx, int sz, int band, Vector3 place, float limit, float split)
     {
-        var key = new SectionKey(level, sx, sz);
+        var key = new SectionKey(level, sx, sz, band);
         float d = Distance(key, place);
         if (d > limit)
             return;
@@ -483,19 +526,73 @@ internal sealed class HorizonLod
         {
             for (int a = 0; a < 2; a++)
             for (int b = 0; b < 2; b++)
-                Visit(level - 1, sx * 2 + a, sz * 2 + b, place, limit, split);
+                Visit(level - 1, sx * 2 + a, sz * 2 + b, band, place, limit, split);
             return;
         }
         selection.Add(key);
     }
 
-    private static float Distance(SectionKey key, Vector3 place)
+    // Distancia horizontal ate a secao, somada a distancia vertical ate a camada
+    // (a terra vista do ceu esta centenas de blocos abaixo: detalhe de longe).
+    private float Distance(SectionKey key, Vector3 place)
     {
         float span = SpanOf(key.Level);
         float x0 = key.X * span, z0 = key.Z * span;
         float dx = Mathf.Max(0f, Mathf.Max(x0 - place.x, place.x - (x0 + span)));
         float dz = Mathf.Max(0f, Mathf.Max(z0 - place.z, place.z - (z0 + span)));
-        return Mathf.Sqrt(dx * dx + dz * dz);
+        float dy = 0f;
+        var all = bands;
+        if (key.Band < all.Count)
+        {
+            HorizonBand band = all[key.Band];
+            if (place.y < band.Low || place.y >= band.High)
+                dy = Mathf.Abs(place.y - band.Reference);
+        }
+        return Mathf.Sqrt(dx * dx + dz * dz + dy * dy);
+    }
+
+    // Camadas desenhadas: a do jogador e as de baixo (ver HorizonBand). Verdadeiro
+    // quando o conjunto mudou.
+    private readonly HashSet<int> bandScratch = new HashSet<int>();
+    private int ownBand = -1;
+
+    private bool UpdateVisibleBands(float y)
+    {
+        ownBand = HorizonBand.Visible(bands, y, bandScratch);
+        bool changed = !bandScratch.SetEquals(visibleBands);
+        if (changed)
+        {
+            visibleBands.Clear();
+            visibleBands.UnionWith(bandScratch);
+        }
+        if (changed)
+        {
+            var names = new List<string>();
+            foreach (var band in bands)
+            {
+                if (visibleBands.Contains(band.Index))
+                    names.Add(band.Name);
+            }
+            string text = string.Join(", ", names);
+            if (text != shownBands && bands.Count > 1)
+                report?.Invoke("Horizonte: camadas " + (text.Length > 0 ? text : "nenhuma") + ".");
+            shownBands = text;
+        }
+        return changed;
+    }
+
+    private long BudgetBytes => (long)(memoryLimit != null ? memoryLimit.Value : 1536) * 1024L * 1024L;
+
+    private void UpdatePressure()
+    {
+        int before = pressure;
+        long budget = BudgetBytes;
+        if (meshBytes > budget)
+            pressure = Mathf.Min(pressure + 1, 8);
+        else if (meshBytes < budget * 6 / 10 && pressure > 0 && QueueEmpty())
+            pressure--;
+        if (pressure != before)
+            report?.Invoke("Horizonte: malhas em " + (meshBytes >> 20) + " MB (teto " + (budget >> 20) + " MB), reducao de detalhe " + pressure + "/8.");
     }
 
     // Uma secao fora da selecao continua visivel ate que todas as secoes novas
@@ -513,6 +610,7 @@ internal sealed class HorizonLod
             if (section.Ready && !CoveredByReady(section))
                 continue;
             FarRemove(section);
+            meshBytes -= section.Bytes;
             section.Destroy();
             sections.Remove(section.Key);
         }
@@ -520,11 +618,14 @@ internal sealed class HorizonLod
 
     private bool CoveredByReady(Section old)
     {
+        // Camada que saiu de vista: some ja.
+        if (!visibleBands.Contains(old.Key.Band))
+            return true;
         long span = SpanOf(old.Key.Level);
         long x0 = old.Key.X * span, z0 = old.Key.Z * span;
         foreach (var section in wantedList)
         {
-            if (section.Ready)
+            if (section.Ready || section.Key.Band != old.Key.Band)
                 continue;
             long s = SpanOf(section.Key.Level);
             long sx0 = section.Key.X * s, sz0 = section.Key.Z * s;
@@ -600,19 +701,38 @@ internal sealed class HorizonLod
         workerCount = clones.Count;
         int current = token;
         ChunkArchive edits = archive;
-        HorizonCache store = cache;
+        HorizonCache[] stores = bandCaches;
+        List<HorizonBand> layers = bands;
         bool described = false;
         foreach (var clone in clones)
         {
             var sampler = new HorizonSampler(clone, edits);
+            var layered = new HorizonBandSampler[layers.Count];
+            int valid = 0, built = 0;
+            for (int b = 0; b < layers.Count; b++)
+            {
+                if (layers[b].Surface)
+                    continue;
+                layered[b] = new HorizonBandSampler(clone, layers[b], edits);
+                if (layered[b].Valid)
+                {
+                    valid++;
+                    if (layered[b].HasStructures)
+                        built++;
+                }
+                else
+                    layered[b] = null;
+            }
             if (!described)
             {
                 described = true;
                 report?.Invoke("Horizonte: modo " + (sampler.Fast ? "V3 direto" : sampler.Layered ? "V2 litosfera" : "generico") +
                                ", estruturas " + (sampler.HasStructures ? "ligadas" : "indisponiveis") +
-                               ", grade de arvores " + (sampler.HasTrees ? "sim" : "nao") + ".");
+                               ", grade de arvores " + (sampler.HasTrees ? "sim" : "nao") +
+                               ", camadas extras " + valid + " (" + built + " com estruturas).");
             }
-            var thread = new Thread(() => Work(current, sampler, store))
+            var set = new WorkSet { Surface = sampler, Layers = layered, Stores = stores };
+            var thread = new Thread(() => Work(current, set))
             {
                 IsBackground = true,
                 Name = "Horizonte",
@@ -638,7 +758,14 @@ internal sealed class HorizonLod
         }
     }
 
-    private void Work(int current, HorizonSampler sampler, HorizonCache store)
+    private sealed class WorkSet
+    {
+        public HorizonSampler Surface;
+        public HorizonBandSampler[] Layers;
+        public HorizonCache[] Stores;
+    }
+
+    private void Work(int current, WorkSet set)
     {
         var mesher = new HorizonMesher();
         var grid = new HorizonColumn[HorizonMesher.Apron * HorizonMesher.Apron];
@@ -654,10 +781,10 @@ internal sealed class HorizonLod
                 }
                 int best = 0;
                 float bestScore = float.MaxValue;
-                float x = cameraX, z = cameraZ;
+                var place = new Vector3(cameraX, cameraY, cameraZ);
                 for (int i = 0; i < queue.Count; i++)
                 {
-                    float score = Score(queue[i], x, z);
+                    float score = Score(queue[i], place);
                     if (score < bestScore)
                     {
                         bestScore = score;
@@ -677,7 +804,7 @@ internal sealed class HorizonLod
             }
             try
             {
-                if (Fill(job.Section.Key, sampler, store, grid, current))
+                if (Fill(job.Section.Key, set, grid, current))
                     result.Mesh = mesher.Build(grid, job.Section.Key.Level);
                 else
                     result.Dropped = true;
@@ -693,15 +820,23 @@ internal sealed class HorizonLod
 
     // Mais perto primeiro, mas niveis grossos sobem na fila: o horizonte inteiro
     // aparece cedo em baixa resolucao e depois ganha detalhe, como no DH.
-    private static float Score(Job job, float x, float z)
+    private float Score(Job job, Vector3 place)
     {
-        var place = new Vector3(x, 0f, z);
         float score = Distance(job.Section.Key, place) / (1f + job.Section.Key.Level);
         return job.Urgent ? score * 0.25f : score;
     }
 
-    private bool Fill(SectionKey key, HorizonSampler sampler, HorizonCache store, HorizonColumn[] grid, int current)
+    private bool Fill(SectionKey key, WorkSet set, HorizonColumn[] grid, int current)
     {
+        HorizonCache store = key.Band < set.Stores.Length ? set.Stores[key.Band] : null;
+        HorizonBandSampler layer = key.Band < set.Layers.Length ? set.Layers[key.Band] : null;
+        HorizonSampler sampler = set.Surface;
+        if (layer == null && key.Band != 0)
+        {
+            // Camada sem gerador acessivel: secao vazia.
+            System.Array.Clear(grid, 0, grid.Length);
+            return true;
+        }
         int level = key.Level;
         int cell = 1 << level;
         long originX = (long)key.X * Span0 * cell;
@@ -711,6 +846,7 @@ internal sealed class HorizonLod
         if (cached && store.TryLoad(level, key.X, key.Z, stamp, grid))
             return true;
         sampler.ForgetEdits();
+        layer?.ForgetEdits();
         int half = cell / 2;
         for (int k = -1; k <= Span0; k++)
         {
@@ -722,7 +858,7 @@ internal sealed class HorizonLod
                 int x = (int)(originX + (long)i * cell + half);
                 try
                 {
-                    grid[HorizonMesher.Index(i, k)] = sampler.Sample(x, z, level);
+                    grid[HorizonMesher.Index(i, k)] = layer != null ? layer.Sample(x, z, level) : sampler.Sample(x, z, level);
                 }
                 catch (System.Exception error)
                 {
@@ -787,11 +923,19 @@ internal sealed class HorizonLod
                 continue;
             if (result.Version != section.Version || result.Dropped)
                 continue;
+            // Muito acima do teto: camadas de baixo esperam (sem malha) ate a
+            // pressao reduzir a selecao. A do jogador sempre entra.
+            if (!result.Failed && result.Mesh != null && section.Key.Band != ownBand && meshBytes > BudgetBytes * 2)
+            {
+                result.Mesh = null;
+            }
             if (result.Failed)
             {
                 section.Ready = true;
                 FarRemove(section);
+                meshBytes -= section.Bytes;
                 section.Show(null, root.transform, material, terrainLayer);
+                meshBytes += section.Bytes;
                 // (FarRemove antes do Show: mesma razao abaixo.)
             }
             else
@@ -799,7 +943,9 @@ internal sealed class HorizonLod
                 // Tira da estrutura de raios ANTES de trocar a malha: o Show destroi a
                 // antiga, e a estrutura montada ainda apontaria para ela na GPU.
                 FarRemove(section);
+                meshBytes -= section.Bytes;
                 section.Show(result.Mesh, root.transform, material, terrainLayer);
+                meshBytes += section.Bytes;
                 if (result.Mesh != null)
                     FarAdd(section);
                 section.Ready = true;
@@ -835,6 +981,12 @@ internal sealed class HorizonLod
         return true;
     }
 
+    private Material waterMaterial;
+    private static readonly int WaterHueId = Shader.PropertyToID("_Hue");
+    private static readonly int WaterHorizonId = Shader.PropertyToID("_horizonColor");
+    private static readonly int HorizonWaterHueId = Shader.PropertyToID("_BSWaterHue");
+    private static readonly int HorizonWaterSkyId = Shader.PropertyToID("_BSWaterHorizon");
+
     private void UpdateMaterial(Camera camera)
     {
         float now = Time.unscaledTime;
@@ -845,6 +997,19 @@ internal sealed class HorizonLod
             sourceMaterial = TerrainMaterial();
         if (sourceMaterial != null && sourceMaterial.HasProperty(SunLightId) && material.HasProperty(SunLightId))
             material.SetColor(SunLightId, sourceMaterial.GetColor(SunLightId));
+        // Agua do horizonte com a mesma cor e o mesmo ceu refletido da agua perto.
+        if (waterMaterial == null)
+        {
+            Material[] chunkMaterials = ChunkMaterials();
+            waterMaterial = chunkMaterials != null && chunkMaterials.Length > 1 ? chunkMaterials[1] : null;
+        }
+        if (waterMaterial != null)
+        {
+            if (waterMaterial.HasProperty(WaterHueId))
+                material.SetColor(HorizonWaterHueId, waterMaterial.GetColor(WaterHueId));
+            if (waterMaterial.HasProperty(WaterHorizonId))
+                material.SetColor(HorizonWaterSkyId, waterMaterial.GetColor(WaterHorizonId));
+        }
         Color fog = RenderSettings.fog ? RenderSettings.fogColor : camera.backgroundColor;
         Shader.SetGlobalColor(HazeColorId, fog);
     }
@@ -1462,27 +1627,28 @@ internal sealed class HorizonLod
 
     private readonly struct SectionKey : System.IEquatable<SectionKey>
     {
-        public readonly int Level, X, Z;
+        public readonly int Level, X, Z, Band;
 
-        public SectionKey(int level, int x, int z)
+        public SectionKey(int level, int x, int z, int band)
         {
             Level = level;
             X = x;
             Z = z;
+            Band = band;
         }
 
-        public bool Equals(SectionKey other) => Level == other.Level && X == other.X && Z == other.Z;
+        public bool Equals(SectionKey other) => Level == other.Level && X == other.X && Z == other.Z && Band == other.Band;
         public override bool Equals(object obj) => obj is SectionKey other && Equals(other);
 
         public override int GetHashCode()
         {
             unchecked
             {
-                return (X * 73856093) ^ (Z * 19349663) ^ (Level * 83492791);
+                return (X * 73856093) ^ (Z * 19349663) ^ (Level * 83492791) ^ (Band * 2654435761u).GetHashCode();
             }
         }
 
-        public override string ToString() => "L" + Level + " " + X + "," + Z;
+        public override string ToString() => "C" + Band + " L" + Level + " " + X + "," + Z;
     }
 
     private sealed class Section
@@ -1492,6 +1658,7 @@ internal sealed class HorizonLod
         public bool Ready;
         public int Pending;
         public int Version;
+        public long Bytes;   // memoria da malha mostrada
         private GameObject view;
         private Mesh mesh;
 
@@ -1506,6 +1673,10 @@ internal sealed class HorizonLod
             {
                 if (view != null)
                     view.SetActive(false);
+                if (mesh != null)
+                    Object.Destroy(mesh);
+                mesh = null;
+                Bytes = 0;
                 return;
             }
             if (view == null)
@@ -1546,6 +1717,7 @@ internal sealed class HorizonLod
                 new Vector3(width, Mathf.Max(1f, data.MaxY - data.MinY), width));
             // So a GPU guarda a malha: com ~500 secoes isso poupa centenas de MB.
             mesh.UploadMeshData(true);
+            Bytes = (long)data.Vertices.Length * 24 + (long)data.Indices.Length * (data.Vertices.Length > 65535 ? 4 : 2);
             view.GetComponent<MeshFilter>().sharedMesh = mesh;
             view.SetActive(true);
         }
@@ -1559,6 +1731,7 @@ internal sealed class HorizonLod
         public void Destroy()
         {
             Wanted = false;
+            Bytes = 0;
             if (mesh != null)
                 Object.Destroy(mesh);
             if (view != null)

@@ -4,6 +4,16 @@ Tools/
 # Referencias de terceiros (Distant Horizons, pacotes RTX): nao sao nossos.
 DH Ref/
 RTX Ref/
+Shader ref/
+Water ref/
+# Arte-fonte do Spiffo (Blender e texturas de trabalho): so os scripts sao publicados.
+Spiffo/*
+!Spiffo/*.py
+# Gerados pelo BuildMobs / imagens de teste.
+RenderizadorTerreno/UnityProject/Assets/Mobs/Spiffo/Spiffo_Body.asset
+RenderizadorTerreno/UnityProject/Assets/Mobs/Spiffo/Spiffo_Body.asset.meta
+RenderizadorTerreno/UnityProject/preview_*.png
+RenderizadorTerreno/UnityProject/anim_*.png
 # Copias de seguranca locais.
 Back ups/
 # SDK da NVIDIA (DLSS/Streamline): a licenca da NVIDIA proibe distribui-lo sob

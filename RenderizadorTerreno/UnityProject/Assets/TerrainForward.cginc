@@ -8,6 +8,7 @@
 #include "ScreenLight.cginc"
 #include "CloudCommon.hlsl"
 float4 _BSWetness;   // x molhado 0..1, y tempo, z intensidade da chuva agora
+float4 _BSLayerSky;  // x ceu do ar aberto da camada /16 (lua 4/16), y brilho do ceu (0..1)
 #if defined(BS_CUTOUT)
 #include "TerrainVegetation.hlsl"
 #endif
@@ -273,8 +274,11 @@ fixed4 FragBase(Varyings i) : SV_Target
     float shadowRange = min(_BSSunShadowRange, _ProjectionParams.z);
     half farFade = shadowRange > 0.0 ? smoothstep(shadowRange * 0.97, shadowRange, eyeDepth) : 0.0h;
     farFade *= 1.0h - rayWeight;
-        half distantVisibility = lerp(0.24h, 1.0h, smoothstep(0.28h, 0.94h, skyAccess));
-    half visibility = lerp(attenuation, distantVisibility, farFade) * directStrength * sqrt(skyAccess)
+    // Abertura para o ceu relativa ao ar aberto da camada: na lua o ar aberto grava
+    // ceu 4, e ali o sol chega inteiro (o sqrt(acesso) e para caverna, nao para a lua).
+    half openness = _BSLayerSky.x > 0.01 ? saturate(skyAccess / (half)_BSLayerSky.x) : skyAccess;
+    half distantVisibility = lerp(0.24h, 1.0h, smoothstep(0.28h, 0.94h, openness));
+    half visibility = lerp(attenuation, distantVisibility, farFade) * directStrength * sqrt(openness)
         * (half)CloudShadow(i.world, direction);
     half3 directDiffuse = albedo * sunColor * facing * 0.64h;
     half3 viewDir = SafeTerrainNormal(_WorldSpaceCameraPos - i.world);
