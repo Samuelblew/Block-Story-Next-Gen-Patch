@@ -302,6 +302,22 @@ for i in range(2):
 qs.append((46, PARADO))
 criar("Taunt", qs)
 
+# ---------------------------------------------------------------- acenar sorrindo (perto do jogador)
+SORRISO = {"JOY_Emocao": (0, 1), "JOY_Boca": (0, -0.55)}
+
+
+def aceno(antebraco, mao, k):
+    return junta(NEUTRO, SORRISO, {"spine.003": (0, -4, 0), HEAD: (3, -5 + 2 * k, 0),
+        "upper_arm.R": (-30, 98, 0), "forearm.R": (0, antebraco, 0), "hand.R": (0, mao, 0),
+        "upper_arm.L": (4, -4, 0), "TailRoot": (6, 0, 12 * k), "Tail1": (4, 0, 14 * k), "Tail2": (0, 0, 14 * k)})
+
+
+qs = [(1, PARADO), (5, junta(PARADO, SORRISO))]
+for i, k in enumerate((1, -1, 1, -1, 1, -1)):
+    qs.append((11 + i * 6, aceno(-8 + 24 * k, 14 * k, k)))
+qs += [(50, junta(PARADO, SORRISO)), (58, PARADO)]
+criar("Wave", qs)
+
 # Walk: copia da acao do artista, so com o nome do jogo
 for nome, fonte in (("Walk", "Spiffo_Andar_Loop"),):
     if bpy.data.actions.get("Jogo_" + nome):

@@ -17,6 +17,7 @@ internal static class FastTimers
         TryPatch(h, log, AccessTools.PropertyGetter(t, "FuelSpeedMultiplier"), null, nameof(FurnaceSpeed));
         TryPatch(h, log, AccessTools.Method(t, "OnComplete"), nameof(FurnaceComplete), null);
         TryPatch(h, log, AccessTools.Method(t, "CalculateMaxCraftTime"), null, nameof(FurnaceDisplay));
+        TryPatch(h, log, AccessTools.Method(t, "PostNotification"), nameof(FurnaceNotify), null);
         TryPatch(h, log, AccessTools.PropertyGetter(typeof(RepairSlot.ConsumableItem), "minutesPerTick"), null, nameof(TickMinutes));
         TryPatch(h, log, AccessTools.PropertyGetter(typeof(RepairSlot), "ConsumptionTime"), null, nameof(RepairTime));
         TryPatch(h, log, AccessTools.Method(typeof(RepairSlot), "ActivateRepairTick"), nameof(RepairAll), null);
@@ -59,9 +60,22 @@ internal static class FastTimers
     {
         var tr = Traverse.Create(__instance);
         if (tr.Field("maxCraftAmount").GetValue<int>() <= 0) return;
+        // Sem receita (tiraram o minerio ou o combustivel) o jogo deixa a quantidade antiga: nao ha
+        // o que mostrar, e o aviso de "terminou" quebraria no meio da retirada (o item sumia).
+        if (tr.Field("currentRecipe").GetValue<Recipe>() == null || tr.Field("available").GetValue<InvGameItem>() == null) return;
         DateTime end = tr.Property("finalTime").GetValue<DateTime>();
         tr.Field("maxCraftTime").SetValue(end);
         __instance.speedUp.displayTime.finalTime = end;
+    }
+
+    // O aviso usa o nome do item pronto: sem item, so tira o aviso antigo.
+    private static bool FurnaceNotify(CraftingOutputSlotSpeedUp __instance)
+    {
+        var tr = Traverse.Create(__instance);
+        if (tr.Field("available").GetValue<InvGameItem>() != null) return true;
+        tr.Field("maxCraftAmount").SetValue(0);
+        tr.Field("RemoveCraftTime").GetValue<Action>()?.Invoke();
+        return false;
     }
 
     private static void TickMinutes(ref double __result) { __result = Minutes; }

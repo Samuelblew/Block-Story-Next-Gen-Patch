@@ -189,6 +189,7 @@ internal static class CustomMobAnim
         }
         foreach (string n in new[] { "Idle", "Walk", "Run", "Swim", "Swim idle" })
             if (anim[n] != null) anim[n].wrapMode = WrapMode.Loop;
+        SpiffoGreet.Attach(mob, art, anim);
         if (anim["Idle"] != null)
             anim.Play("Idle");
         log?.LogInfo("Mobs proprios: " + anim.GetClipCount() + " clipes ligados em " + mob.name + " (" + alias + " nomes do molde).");

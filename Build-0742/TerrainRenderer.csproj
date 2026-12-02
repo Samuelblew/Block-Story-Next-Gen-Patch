@@ -25,6 +25,7 @@
     <Compile Include="CustomMobs.cs" />
     <Compile Include="SpiffoContent.cs" />
     <Compile Include="SpiffoStory.cs" />
+    <Compile Include="SpiffoGreet.cs" />
     <Compile Include="SpiffoSpawner.cs" />
     <Compile Include="BlobShadows.cs" />
     <Compile Include="NoDailies.cs" />

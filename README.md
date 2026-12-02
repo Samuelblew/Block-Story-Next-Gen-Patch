@@ -47,7 +47,7 @@ The whole combat side of the game now follows one set of numbers, in `BepInEx/co
 
 ## Spiffo
 A new character with its own toon shader and animations:
-- **NPC:** one Spiffo follows you around the world (like the Wizard) and says random lines. He is neutral, has 2000 health, hits for 25 and drops nothing.
+- **NPC:** a single Spiffo shows up near you from time to time and says random lines. His eyes follow you, and if you stay close he may smile and wave. He is neutral, has 2000 health, hits for 25 and drops nothing.
 - **Quest:** he is hungry. Bring him 150 raw meat and you get the **Spiffo Soul**. (No quests in Creative and Sandbox, as in the base game.)
 - **Pet:** has the spider pet's health and the bear's attack and sounds.
 - **Spawner block:** capture him with the Soul Catcher, or find the block in the Creative *Animals* tab.
@@ -86,6 +86,6 @@ Mudanças de jogabilidade: fornalha funde o lote inteiro em 5 s, bigorna consert
 
 **Mobs e itens:** os mobs continuam se mexendo fora da tela, viram mais rápido e passeiam como no Minecraft. Os itens no chão são 3D, duram mais, se juntam e são salvos com o mundo.
 
-**Spiffo:** um personagem novo, com shader toon e animações próprias. Um único Spiffo anda perto de você e solta frases. Dê a ele 150 carnes cruas e ganhe o pet (Spiffo Soul). Também dá para capturá-lo com o Soul Catcher e usar o bloco de spawn, que aparece na aba *Animals* do Criativo. No Criativo e no Sandbox ele aparece, mas sem a missão. No multiplayer o NPC não aparece.
+**Spiffo:** um personagem novo, com shader toon e animações próprias. Um único Spiffo aparece perto de você de vez em quando e solta frases. Os olhos dele seguem você e, se você ficar por perto, às vezes ele sorri e acena. Dê a ele 150 carnes cruas e ganhe o pet (Spiffo Soul). Também dá para capturá-lo com o Soul Catcher e usar o bloco de spawn, que aparece na aba *Animals* do Criativo. No Criativo e no Sandbox ele aparece, mas sem a missão. No multiplayer o NPC não aparece.
 
 **Painel de testes:** a tecla `Insert` abre um painel temporário. Dá para desligar na seção `[Debug]` da configuração.

@@ -17,6 +17,7 @@ internal static class SpiffoContent
     public const string Art = "Spiffo";
     public const string ItemName = "Spiffo Soul";
     public const byte NpcId = 164;                 // logo depois do ultimo MOBTypes do jogo
+    private const float SpeedUp = 1.15f;           // um pouco mais rapido que o molde
     private const int PetType = 20;                // PetNames.Type vai ate 18 (19 = Length)
     private const int ItemId = 900;
     private const string SummonerName = "SpiffoSummoner";
@@ -217,6 +218,8 @@ internal static class SpiffoContent
         b.attackForwardCosine = bear.attackForwardCosine;
 
         var exp = go.GetComponent<PetExperience>();
+        exp.minLvlSpeed *= SpeedUp;
+        exp.maxLvlSpeed *= SpeedUp;
         exp.fixedSize = true;                      // os outros crescem ate 10x com o nivel
         go.GetComponent<PetInventoryButton>().type = (PetNames.Type)PetType;
         foreach (var st in go.GetComponentsInChildren<PlayerItemStorage>(true))
@@ -252,6 +255,10 @@ internal static class SpiffoContent
         b.attackForwardCosine = bear.attackForwardCosine;
         if (b.teleportEffect == null)
             b.teleportEffect = Resources.Load<GameObject>("PetPrefabs/Arachy").GetComponent<BehaviourController>().teleportEffect;
+        var motor = go.GetComponent<AICharacterMotor>();
+        motor.movement.maxForwardSpeed *= SpeedUp;
+        motor.movement.maxSidewaysSpeed *= SpeedUp;
+        motor.movement.maxBackwardsSpeed *= SpeedUp;
         // Vida e dano iguais em qualquer nivel; tamanho como o Deer.
         var l = go.GetComponent<MobLvl>();
         l.minStrModifier = l.maxStrModifier = 1f;
@@ -462,12 +469,22 @@ internal static class SpiffoContent
         return spot.X != 0 || spot.Y != 0 || spot.Z != 0;
     }
 
-    public static void SpawnNpcAt(MOBManagement mm, Vector3 at, bool quiet)
+    private static void SpawnNpcAt(MOBManagement mm, Vector3 at, bool quiet)
     {
         if (Spot(mm, at, out Vector3i spot))
             mm.ForceSpawn(spot, (MOBTypes)NpcId);
         else if (!quiet)
             Notify.Notification("Sem lugar livre perto; tente em outro ponto.", Color.yellow);
+    }
+
+    // Nasce sem a fumaca de invocacao (o ForceSpawn do jogo sempre mostra).
+    public static void SpawnQuiet(MOBManagement mm, Vector3i spot)
+    {
+        EnsureSpec(mm);
+        var m = AccessTools.Method(typeof(MOBManagement), "SpawnBiome");
+        var run = (System.Collections.IEnumerator)m.Invoke(mm, new object[]
+            { (MOBTypes)NpcId, spot, null, Quaternion.identity, 0, false, true, false, null });
+        mm.StartCoroutine(run);
     }
 
     // Painel de teste: so existe um Spiffo; se ja houver, traz ele para perto.

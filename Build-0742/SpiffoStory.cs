@@ -189,18 +189,23 @@ internal static class SpiffoStory
     }
 }
 
+// Encontros calmos: nunca se teleporta. Fica onde esta; quando o jogador vai embora e nao o
+// ve mais, some sem efeito. Minutos depois outro chega, longe e fora da vista.
 internal sealed class SpiffoKeeper : MonoBehaviour
 {
-    private const float Far = 40f;        // mais longe que isso, vem para perto
-    private const float Reborn = 60f;     // depois de morrer, demora um minuto
-    private float next;
-    private bool alive;
+    private const float Far = 64f;         // longe e fora da vista: vai embora
+    private const float TooFar = 128f;     // longe demais: vai embora de qualquer jeito
+    private const float SpawnMin = 26f, SpawnMax = 38f;
+
+    private float next, arrival;
+    private bool active, present;
+    private QuestManager world;
 
     private void Update()
     {
         if (Time.time < next)
             return;
-        next = Time.time + 10f;
+        next = Time.time + 3f;
         try
         {
             Tick();
@@ -212,32 +217,67 @@ internal sealed class SpiffoKeeper : MonoBehaviour
         }
     }
 
+    private void Wait(float min, float max) => arrival = Time.time + UnityEngine.Random.Range(min, max);
+
     private void Tick()
     {
         QuestManager q = QuestManager.instance;
         if (!SpiffoStory.ShouldAppear() || MultiplayerSessionSettings.IsMultiplayer || q.player == null || q.mobManager == null || q.motor == null || q.motor.InSpace())
         {
-            alive = false;
+            active = false;
             return;
+        }
+        if (!active || world != q)
+        {
+            // Entrou no mundo ou voltou do espaco.
+            active = true;
+            world = q;
+            present = false;
+            Wait(60f, 120f);
         }
         GameObject npc = SpiffoStory.Find(q.mobManager);
-        Vector2 dir = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(10f, 15f);
-        Vector3 at = q.player.position + new Vector3(dir.x, 1f, dir.y);
-        if (npc == null)
+        if (npc != null)
         {
-            if (alive)
-            {
-                alive = false;
-                next = Time.time + Reborn;
+            present = true;
+            if (!npc.activeInHierarchy)
                 return;
+            float d = (q.player.position - npc.transform.position).magnitude;
+            if (d > TooFar || (d > Far && !InView(npc.transform.position)))
+            {
+                Destroy(npc);
+                present = false;
+                Wait(180f, 300f);
             }
-            SpiffoContent.SpawnNpcAt(q.mobManager, at, true);
             return;
         }
-        alive = true;
-        if (!npc.activeInHierarchy || (q.player.position - npc.transform.position).sqrMagnitude < Far * Far)
+        if (present)
+        {
+            // Morreu, foi capturado ou o jogo o limpou.
+            present = false;
+            Wait(180f, 300f);
             return;
-        if (SpiffoContent.Spot(q.mobManager, at, out Vector3i spot))
-            npc.GetComponent<BehaviourController>().TeleportTo(new Vector3(spot.X + 0.5f, spot.Y + 1f, spot.Z + 0.5f));
+        }
+        if (Time.time < arrival)
+            return;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector2 dir = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(SpawnMin, SpawnMax);
+            Vector3 at = q.player.position + new Vector3(dir.x, 1f, dir.y);
+            if (InView(at) || !SpiffoContent.Spot(q.mobManager, at, out Vector3i spot)
+                || InView(new Vector3(spot.X, spot.Y + 1f, spot.Z)))
+                continue;
+            SpiffoContent.SpawnQuiet(q.mobManager, spot);
+            arrival = Time.time + 15f;         // da tempo de nascer; se falhar, tenta de novo
+            return;
+        }
+    }
+
+    private static bool InView(Vector3 p)
+    {
+        Camera c = Camera.main;
+        if (c == null)
+            return false;
+        Vector3 v = c.WorldToViewportPoint(p);
+        return v.z > 0f && v.x > -0.15f && v.x < 1.15f && v.y > -0.25f && v.y < 1.25f;
     }
 }
