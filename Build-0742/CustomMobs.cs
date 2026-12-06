@@ -182,6 +182,7 @@ internal static class CustomMobAnim
             m.animation = anim;
             m.walkAnimationName = "Walk";
             m.runAnimationName = "Run";
+            m.runAnimationSpeed *= SpiffoContent.StepSpeed;
             m.idleAnimationName = "Idle";
             m.swimAnimationName = "Swim";
             m.idleSwimAnimationName = "Swim idle";
@@ -189,6 +190,8 @@ internal static class CustomMobAnim
         }
         foreach (string n in new[] { "Idle", "Walk", "Run", "Swim", "Swim idle" })
             if (anim[n] != null) anim[n].wrapMode = WrapMode.Loop;
+        if (anim["Walk"] != null)
+            anim["Walk"].speed = SpiffoContent.StepSpeed;
         SpiffoGreet.Attach(mob, art, anim);
         if (anim["Idle"] != null)
             anim.Play("Idle");

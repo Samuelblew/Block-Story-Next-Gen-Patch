@@ -26,6 +26,12 @@
     <Compile Include="SpiffoContent.cs" />
     <Compile Include="SpiffoStory.cs" />
     <Compile Include="SpiffoGreet.cs" />
+    <Compile Include="CloudBlocks.cs" />
+    <Compile Include="NaturalDrops.cs" />
+    <Compile Include="NamePlates.cs" />
+    <Compile Include="MobVariants.cs" />
+    <Compile Include="SpawnerRecipes.cs" />
+    <Compile Include="SpecialLoot.cs" />
     <Compile Include="SpiffoSpawner.cs" />
     <Compile Include="BlobShadows.cs" />
     <Compile Include="NoDailies.cs" />

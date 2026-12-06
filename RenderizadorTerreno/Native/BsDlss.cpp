@@ -12,6 +12,10 @@
 #include "sl.h"
 #include "sl_dlss.h"
 
+#include "IUnityInterface.h"
+#include "IUnityGraphics.h"
+#include "IUnityGraphicsD3D12.h"
+
 namespace
 {
 struct BsFrame
@@ -38,7 +42,7 @@ struct BsFrame
     int mode;
     int hdr;
     int motionJittered;
-    int reserved;
+    int preset; // 0 = transformer (K), 1 = CNN leve (E)
     void* display;
 };
 
@@ -72,9 +76,57 @@ HANDLE fenceEvent = nullptr;
 UINT64 fenceValue = 0;
 bool deviceReady = false;
 int appliedMode = -1;
+int appliedPreset = -1;
+
+// Tempo do DLSS na GPU: carimbos antes e depois da avaliacao, lidos 4 quadros depois.
+constexpr int kTimingRing = 4;
+ID3D12QueryHeap* timingHeap = nullptr;
+ID3D12Resource* timingReadback = nullptr;
+UINT64 timingFrequency = 0;
+int timingFrame = 0;
+bool timingFailed = false;
+std::atomic<int> gpuMicros{0};
+double gpuAverage = 0.0;
 int appliedOutW = 0;
 int appliedOutH = 0;
 int loggedEvaluate = -999;
+
+// Caminho do Unity: o Unity carrega esta DLL (pasta Plugins do jogo) e entrega a
+// interface D3D12. O DLSS grava na lista de comandos que o Unity esta montando, na
+// ordem certa, e o Unity cuida do estado das texturas. Sem ela, nada e mostrado.
+IUnityInterfaces* unityInterfaces = nullptr;
+IUnityGraphics* unityGraphics = nullptr;
+IUnityGraphicsD3D12v8* unityD3D = nullptr;
+std::atomic<int> unityReady{0};
+constexpr int kDlssEvent = 1;
+
+void ConnectUnity()
+{
+    if (unityInterfaces == nullptr || unityGraphics == nullptr)
+        return;
+    if (unityGraphics->GetRenderer() != kUnityGfxRendererD3D12)
+        return;
+    unityD3D = unityInterfaces->Get<IUnityGraphicsD3D12v8>();
+    if (unityD3D == nullptr)
+        return;
+    UnityD3D12PluginEventConfig config{};
+    config.graphicsQueueAccess = kUnityD3D12GraphicsQueueAccess_DontCare;
+    config.flags = kUnityD3D12EventConfigFlag_SyncWorkerThreads | kUnityD3D12EventConfigFlag_ModifiesCommandBuffersState;
+    config.ensureActiveRenderTextureIsBound = false;
+    unityD3D->ConfigureEvent(kDlssEvent, &config);
+    unityReady.store(1);
+}
+
+void UNITY_INTERFACE_API OnGraphicsDeviceEvent(UnityGfxDeviceEventType type)
+{
+    if (type == kUnityGfxDeviceEventInitialize)
+        ConnectUnity();
+    else if (type == kUnityGfxDeviceEventShutdown)
+    {
+        unityReady.store(0);
+        unityD3D = nullptr;
+    }
+}
 
 using PInit = sl::Result (*)(const sl::Preferences&, uint64_t);
 using PShutdown = sl::Result (*)();
@@ -262,6 +314,43 @@ bool EnsureDevice()
 {
     if (deviceReady)
         return true;
+    if (unityReady.load() && unityD3D != nullptr && pSetDevice != nullptr && pGetFeature != nullptr)
+    {
+        ID3D12Device* device = unityD3D->GetDevice();
+        if (device == nullptr)
+            return false;
+        sl::Result set = pSetDevice(device);
+        if (set != sl::Result::eOk)
+        {
+            Note(set, "recusou o dispositivo do jogo");
+            return false;
+        }
+        void* options = nullptr;
+        void* optimal = nullptr;
+        sl::Result optionsResult = pGetFeature(sl::kFeatureDLSS, "slDLSSSetOptions", options);
+        sl::Result optimalResult = pGetFeature(sl::kFeatureDLSS, "slDLSSGetOptimalSettings", optimal);
+        if (optionsResult != sl::Result::eOk || optimalResult != sl::Result::eOk || options == nullptr || optimal == nullptr)
+        {
+            Note(optionsResult != sl::Result::eOk ? optionsResult : optimalResult, "não exportou as funções");
+            return false;
+        }
+        device->AddRef();
+        gameDevice = device;
+        pSetOptions = (PSetOptions)options;
+        pOptimal = (POptimal)optimal;
+        deviceReady = true;
+        ready.store(1);
+        Remember(0, "DLSS ligado ao Direct3D 12 do Unity (grava na lista de comandos do jogo).", false);
+        return true;
+    }
+    // Sem a interface do Unity o DLSS nao tem como gravar na ordem certa: nao liga.
+    static bool warned = false;
+    if (!warned && pSetDevice != nullptr)
+    {
+        warned = true;
+        Remember(-1, "DLSS sem a interface do Unity: a BsDlss.dll precisa estar em Block Story_Data/Plugins/x86_64.", false);
+    }
+    return false;
     if (!hookInstalled && !InstallHook())
         return false;
     auto* queue = (ID3D12CommandQueue*)hookedQueue;
@@ -462,9 +551,104 @@ extern "C" __declspec(dllexport) void BsDlss_SetFrame(const BsFrame* frame)
     sequence.fetch_add(1);
 }
 
-extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
+extern "C" __declspec(dllexport) void UNITY_INTERFACE_API UnityPluginLoad(IUnityInterfaces* interfaces)
 {
-    if (!EnsureDevice() || !haveFrame || pEvaluate == nullptr || commandList == nullptr)
+    unityInterfaces = interfaces;
+    unityGraphics = interfaces != nullptr ? interfaces->Get<IUnityGraphics>() : nullptr;
+    if (unityGraphics == nullptr)
+        return;
+    unityGraphics->RegisterDeviceEventCallback(OnGraphicsDeviceEvent);
+    // O dispositivo ja existe quando o plugin carrega no meio do jogo.
+    OnGraphicsDeviceEvent(kUnityGfxDeviceEventInitialize);
+}
+
+extern "C" __declspec(dllexport) void UNITY_INTERFACE_API UnityPluginUnload()
+{
+    if (unityGraphics != nullptr)
+        unityGraphics->UnregisterDeviceEventCallback(OnGraphicsDeviceEvent);
+    unityReady.store(0);
+    unityD3D = nullptr;
+}
+
+bool EnsureTiming(ID3D12Device* device)
+{
+    if (timingHeap != nullptr)
+        return true;
+    if (timingFailed || device == nullptr || unityD3D == nullptr)
+        return false;
+    timingFailed = true;
+    // A frequencia do relogio e a mesma em qualquer fila direta da placa: uma fila
+    // propria so para ler o valor (a fila do Unity nao e acessivel neste evento).
+    D3D12_COMMAND_QUEUE_DESC queueDesc{};
+    queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+    ID3D12CommandQueue* queue = nullptr;
+    if (FAILED(device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&queue))) || queue == nullptr)
+        return false;
+    HRESULT frequencyResult = queue->GetTimestampFrequency(&timingFrequency);
+    queue->Release();
+    if (FAILED(frequencyResult) || timingFrequency == 0)
+        return false;
+    D3D12_QUERY_HEAP_DESC heapDesc{};
+    heapDesc.Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
+    heapDesc.Count = kTimingRing * 2;
+    if (FAILED(device->CreateQueryHeap(&heapDesc, IID_PPV_ARGS(&timingHeap))))
+        return false;
+    D3D12_HEAP_PROPERTIES heap{};
+    heap.Type = D3D12_HEAP_TYPE_READBACK;
+    D3D12_RESOURCE_DESC desc{};
+    desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+    desc.Width = sizeof(UINT64) * kTimingRing * 2;
+    desc.Height = 1;
+    desc.DepthOrArraySize = 1;
+    desc.MipLevels = 1;
+    desc.SampleDesc.Count = 1;
+    desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+    if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST,
+        nullptr, IID_PPV_ARGS(&timingReadback))))
+    {
+        timingHeap->Release();
+        timingHeap = nullptr;
+        return false;
+    }
+    timingFailed = false;
+    return true;
+}
+
+// Le o par de carimbos gravado kTimingRing quadros atras (ja terminou na GPU).
+void ReadTiming(int slot)
+{
+    if (timingReadback == nullptr || timingFrame < kTimingRing)
+        return;
+    D3D12_RANGE range{ sizeof(UINT64) * 2 * slot, sizeof(UINT64) * 2 * (slot + 1) };
+    void* data = nullptr;
+    if (FAILED(timingReadback->Map(0, &range, &data)) || data == nullptr)
+        return;
+    const UINT64* stamps = (const UINT64*)((const char*)data + range.Begin);
+    UINT64 begin = stamps[0], end = stamps[1];
+    D3D12_RANGE none{ 0, 0 };
+    timingReadback->Unmap(0, &none);
+    if (end <= begin)
+        return;
+    double ms = (double)(end - begin) * 1000.0 / (double)timingFrequency;
+    if (ms > 100.0)
+        return;
+    gpuAverage = gpuAverage <= 0.0 ? ms : gpuAverage * 0.95 + ms * 0.05;
+    gpuMicros.store((int)(gpuAverage * 1000.0));
+}
+
+extern "C" __declspec(dllexport) int BsDlss_GpuMicros()
+{
+    return gpuMicros.load();
+}
+
+extern "C" __declspec(dllexport) int BsDlss_UnityReady()
+{
+    return unityReady.load();
+}
+
+extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int eventId)
+{
+    if (eventId != kDlssEvent || !EnsureDevice() || !haveFrame || pEvaluate == nullptr || unityD3D == nullptr)
         return;
     unsigned ticket = sequence.load();
     if (ticket & 1u)
@@ -489,9 +673,18 @@ extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
     options.exposureScale = 1.f;
     options.colorBuffersHDR = frame.hdr ? sl::Boolean::eTrue : sl::Boolean::eFalse;
     options.useAutoExposure = sl::Boolean::eTrue;
-    if (frame.mode != appliedMode || frame.outW != appliedOutW || frame.outH != appliedOutH)
+    // Modelos padrao do DLSS 4.5 (M no Desempenho, L no Ultra desempenho) pesam numa
+    // RTX 20/30: todos os modos usam o K (transformer) ou o E (CNN, bem mais leve).
+    sl::DLSSPreset preset = frame.preset == 1 ? sl::DLSSPreset::ePresetE : sl::DLSSPreset::ePresetK;
+    options.dlaaPreset = preset;
+    options.qualityPreset = preset;
+    options.balancedPreset = preset;
+    options.performancePreset = preset;
+    options.ultraPerformancePreset = preset;
+    options.ultraQualityPreset = preset;
+    if (frame.mode != appliedMode || frame.outW != appliedOutW || frame.outH != appliedOutH || frame.preset != appliedPreset)
     {
-        if (appliedMode > 0)
+        if (appliedMode > 0 && appliedMode != frame.mode)
         {
             sl::DLSSOptions off{};
             off.mode = sl::DLSSMode::eOff;
@@ -513,6 +706,7 @@ extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
             return;
         }
         appliedMode = frame.mode;
+        appliedPreset = frame.preset;
         appliedOutW = frame.outW;
         appliedOutH = frame.outH;
     }
@@ -548,10 +742,32 @@ extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
     if (pSetConstants(constants, *token, viewport) != sl::Result::eOk)
         return;
 
-    uint32_t shaderResource = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-    uint32_t depthState = frame.depthIsTexture ? shaderResource : D3D12_RESOURCE_STATE_DEPTH_READ;
+    UnityGraphicsD3D12RecordingState recording{};
+    if (!unityD3D->CommandRecordingState(&recording) || recording.commandList == nullptr)
+    {
+        shown.store(0);
+        if (loggedEvaluate != -2)
+        {
+            loggedEvaluate = -2;
+            Remember(-1, "DLSS: o Unity não entregou a lista de comandos.", false);
+        }
+        return;
+    }
+    // Profundidade sem textura propria: o ponteiro e um render buffer do Unity.
+    void* depthResource = frame.depthIsTexture ? frame.depth
+        : (void*)unityD3D->TextureFromRenderBuffer((UnityRenderBuffer)frame.depth);
+    if (depthResource == nullptr)
+        return;
+    const D3D12_RESOURCE_STATES readable = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+    const D3D12_RESOURCE_STATES depthReadable = frame.depthIsTexture ? readable : (D3D12_RESOURCE_STATES)(D3D12_RESOURCE_STATE_DEPTH_READ | readable);
+    unityD3D->RequestResourceState((ID3D12Resource*)frame.color, readable);
+    unityD3D->RequestResourceState((ID3D12Resource*)depthResource, depthReadable);
+    unityD3D->RequestResourceState((ID3D12Resource*)frame.motion, readable);
+    unityD3D->RequestResourceState((ID3D12Resource*)frame.output, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    uint32_t shaderResource = (uint32_t)readable;
+    uint32_t depthState = (uint32_t)depthReadable;
     sl::Resource color(sl::ResourceType::eTex2d, frame.color, shaderResource);
-    sl::Resource depth(sl::ResourceType::eTex2d, frame.depth, depthState);
+    sl::Resource depth(sl::ResourceType::eTex2d, depthResource, depthState);
     sl::Resource motion(sl::ResourceType::eTex2d, frame.motion, shaderResource);
     sl::Resource output(sl::ResourceType::eTex2d, frame.output, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     sl::Extent colorExtent{}, depthExtent{}, motionExtent{}, outputExtent{};
@@ -566,16 +782,26 @@ extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
         sl::ResourceTag(&motion, sl::kBufferTypeMotionVectors, sl::eValidUntilEvaluate, &motionExtent)
     };
 
-    WaitFence();
-    if (FAILED(allocator->Reset()) || FAILED(commandList->Reset(allocator, nullptr)))
-        return;
-    auto* buffer = (sl::CommandBuffer*)commandList;
+    auto* buffer = (sl::CommandBuffer*)recording.commandList;
+    int slot = timingFrame % kTimingRing;
+    bool timed = EnsureTiming(gameDevice);
+    if (timed)
+    {
+        ReadTiming(slot);
+        recording.commandList->EndQuery(timingHeap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2);
+    }
     sl::Result tagged = pSetTag(*token, viewport, tags, 4, buffer);
     const sl::BaseStructure* inputs[] = { &viewport };
     sl::Result evaluated = tagged == sl::Result::eOk ? pEvaluate(sl::kFeatureDLSS, *token, inputs, 1, buffer) : tagged;
+    if (timed)
+    {
+        recording.commandList->EndQuery(timingHeap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2 + 1);
+        recording.commandList->ResolveQueryData(timingHeap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2, 2,
+            timingReadback, sizeof(UINT64) * 2 * slot);
+        timingFrame++;
+    }
     if (evaluated != sl::Result::eOk)
     {
-        commandList->Close();
         shown.store(0);
         if (loggedEvaluate != (int)evaluated)
         {
@@ -584,19 +810,10 @@ extern "C" __declspec(dllexport) void __stdcall BsDlss_OnRender(int)
         }
         return;
     }
-    bool copied = CopyUpscale(frame.output, frame.display);
-    commandList->Close();
-    auto* queue = (ID3D12CommandQueue*)hookedQueue;
-    if (queue == nullptr)
-    {
-        shown.store(0);
-        return;
-    }
-    ID3D12CommandList* lists[] = { commandList };
-    queue->ExecuteCommandLists(1, lists);
-    queue->Signal(fence, ++fenceValue);
+    // O Streamline devolve cada textura ao estado declarado; a saida foi escrita (UAV).
+    unityD3D->NotifyResourceState((ID3D12Resource*)frame.output, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, true);
     frames.fetch_add(1);
-    shown.store(copied ? 1 : 0);
+    shown.store(1);
     if (loggedEvaluate != 0)
     {
         loggedEvaluate = 0;
@@ -618,6 +835,8 @@ extern "C" __declspec(dllexport) void BsDlss_Shutdown()
     RemoveHook();
     if (pShutdown != nullptr)
         pShutdown();
+    if (timingHeap != nullptr) { timingHeap->Release(); timingHeap = nullptr; }
+    if (timingReadback != nullptr) { timingReadback->Release(); timingReadback = nullptr; }
     if (commandList != nullptr) { commandList->Release(); commandList = nullptr; }
     if (allocator != nullptr) { allocator->Release(); allocator = nullptr; }
     if (fence != nullptr) { fence->Release(); fence = nullptr; }

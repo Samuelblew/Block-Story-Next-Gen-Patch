@@ -99,6 +99,8 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                 Config.Bind("Mobs", "Knockback por tempo", true, "Empurrao igual em qualquer FPS (o jogo aplicava por frame).").Value,
                 Config.Bind("Mobs", "Distancia minima do spawn", 24f,
                     "Spawn natural nao acontece mais perto que isso do jogador nem dentro de blocos. 0 = original.").Value);
+        CombatBalance.WeaponScale = Mathf.Clamp(Config.Bind("Combate", "Dano das armas", 1.5f,
+            "Multiplica o dano de todas as armas (espadas, machados, magias, arcos, flechas, armas de fogo). 1 = valores do balanceamento.").Value, 0.1f, 10f);
         if (Config.Bind("Combate", "Ativo", true,
                 "Rebalanceamento (fundacao): armadura percentual e valores de BepInEx/config/BlockStory/balanceamento.json.").Value)
             CombatBalance.Install(Logger,
@@ -115,6 +117,11 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         if (Config.Bind("Receitas", "Receitas trocadas", true,
                 "Receitas reescritas pelo mod (secao receitasNovas do balanceamento.json), ex.: Heavy Metal Swords com materiais do espaco.").Value)
             RecipeOverrides.Install(Logger, CombatBalance.NewRecipes);
+        SpawnerRecipes.Install(Logger,
+            Config.Bind("Receitas", "Spawners de mob liberados", true,
+                "Receitas que fazem spawner de boss/monstro (Antique Spawner) ficam liberadas desde o inicio, sem conquista. Desligado: original.").Value,
+            Config.Bind("Receitas", "Armaduras e espadas liberadas", true,
+                "Receitas de armadura (capacete, peitoral, calca, bota) e de espadas ficam liberadas desde o inicio, sem conquista nem quest. Desligado: original.").Value);
         if (Config.Bind("Pets", "Rebalancear pets", true,
                 "Vida/dano dos pets pela curva do balanceamento.json (secao pets) e armadura de pet percentual. Desligado: original.").Value)
             PetRules.Install(Logger, CombatBalance.Pets, Config.Bind("Pets", "Armadura percentual", true,
@@ -129,6 +136,24 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         CustomMobs.Install(Path.GetDirectoryName(Info.Location), Logger);
         SpiffoContent.Install(Logger);
         BlobShadows.Install(Logger);
+        CloudBlocks.Install(Logger);
+        if (Config.Bind("Mobs", "Drop sem o jogador", true,
+                "Mob que morre sem o jogador solta os itens dele, sem XP nem conquista. Desligado: original.").Value)
+            NaturalDrops.Install(Logger);
+        if (Config.Bind("Mobs", "Criaturas marinhas grandes", true,
+                "Tentaclon, Megalodon e os pre-historicos do espaco maiores; equivalentes deles nos oceanos da Terra. Desligado: original.").Value)
+            MobVariants.Install(Logger,
+                Config.Bind("Mobs", "Escala das criaturas grandes", 2f, "Tamanho do Tentaclon, Megalodon, Tylosaurus, Liopleurodon e Dunkleosteus (1 = original).").Value,
+                Config.Bind("Mobs", "Pre-historicos nos oceanos da Terra", true,
+                    "Mossassauro, Pliossauro e Placodermo nos mares fundos e medios da Terra (forca e loot do nivel da Terra).").Value);
+        if (Config.Bind("Interface", "Nomes so de perto", true,
+                "Nome e vida em cima de mobs e NPCs so aparecem ao mirar o mob de perto ou logo depois de ele levar dano. Desligado: original.").Value)
+            NamePlates.Install(Logger,
+                Config.Bind("Interface", "Distancia dos nomes", 12f, "Ate quantos blocos o nome aparece ao mirar o mob.").Value,
+                Config.Bind("Interface", "Segundos apos dano", 4f, "Quanto tempo o nome e a vida ficam visiveis depois de o mob levar dano (0 = nunca).").Value);
+        if (Config.Bind("Mobs", "Drop especial pelo balanceamento", true,
+                "Boss sempre solta o drop especial; mob comum nunca pede nivel acima do proprio maximo. Desligado: original.").Value)
+            SpecialLoot.Install(Logger);
         if (Config.Bind("Debug", "Painel de balanceamento", true,
                 "Painel temporario de teste: jogador, mobs perto e pets com os numeros aplicados.").Value)
             DebugPanel.Install(Config.Bind("Debug", "Tecla do painel de testes", "Insert",
@@ -143,7 +168,10 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                 Config.Bind("Progressao", "Teto de pontos em folego", 20,
                     "Cada ponto da +5 s de folego (base 30). 20 pontos = 130 s.").Value);
         if (Config.Bind("Bosses", "Diretor de boss", true,
-                "Alcance simetrico (boss que nao te alcanca nao leva dano seu) e pet caido em vez de morto para boss. Desligado: original.").Value)
+                "Pet caido em vez de morto para boss (e o alcance simetrico, se ligado abaixo). Desligado: original.").Value)
+        {
+            BossRules.SymmetricReach = Config.Bind("Bosses", "Alcance simetrico", false,
+                "Anti-abuso: boss que nao te alcanca (pilar, dentro de bloco, terreno entre) nao leva dano seu. Desligado: pode lutar de onde quiser.").Value;
             BossRules.Install(Logger,
                 Config.Bind("Pets", "Segundos de pet abatido", 30f,
                     "Em vez de morrer, o pet fica abatido (invulneravel, deitado, nenhum inimigo o mira) e levanta depois desse tempo com 35% da vida.").Value,
@@ -151,6 +179,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                     "Qualquer golpe fatal deixa o pet caido. Desligado: so contra boss.").Value,
                 Config.Bind("Pets", "Minutos para reviver pet morto", 2f,
                     "Se o pet morrer por algum caminho especial: espera de relogio (o jogo usava 1 h ou diamante).").Value);
+        }
         if (Config.Bind("Itens", "Ativo", true, "Ajustes de seguranca dos itens (estilo Minecraft). Desligado: tudo original.").Value)
             ItemTweaks.Install(Logger,
                 Config.Bind("Itens", "Devolver item do cursor", true,
@@ -180,12 +209,12 @@ public sealed class TerrainRenderer : BaseUnityPlugin
             new ConfigDescription("Intensidade da luz difusa rebatida pelos blocos. Zero desliga o efeito.",
                 new AcceptableValueRange<float>(0f, 2f)));
         sunShadowDistance = Config.Bind("Sombras solares", "Alcance", 176f,
-            new ConfigDescription("Distancia das sombras solares, em blocos.",
+            new ConfigDescription("Distancia das sombras solares, em blocos. O mapa de sombra vai no maximo a 64 (alem disso a sombra vem dos raios e da luz de tela).",
                 new AcceptableValueRange<float>(48f, 224f)));
         if (sunShadowDistance.Value == 112f)
             sunShadowDistance.Value = 176f;
         sunMapResolution = Config.Bind("Sombras solares", "Resolucao", 2048,
-            new ConfigDescription("Resolucao maxima do mapa de sombras do sol.",
+            new ConfigDescription("Resolucao maxima do mapa de sombras do sol. Hoje o mod usa no maximo 2048 (4096 nao muda nada).",
                 new AcceptableValueList<int>(2048, 4096)));
         pathTraceOn = Config.Bind("Ray tracing", "Ativo", false,
             "Path tracing do terreno: sombra, luz rebatida e reflexo no volume de blocos. F8 alterna.");
@@ -199,8 +228,16 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         grassRadius = Config.Bind("Grama", "Alcance da grama", 96, "Raio em blocos em volta do jogador (16 a 128), com detalhe caindo com a distancia.");
         screenLightScale = Config.Bind("Desempenho", "Divisor da luz de tela", 2,
             "1 = resolucao cheia (pesado em 4K), 2 = metade (padrao), 3 = um terco.");
-        dlssFlipY = Config.Bind("DLSS", "Inverter jitter vertical", true,
-            "Corrige a imagem tremendo com DLSS no DirectX 12. Se piorar, deixe false.");
+        optimizedOn = Config.Bind("Desempenho", "Otimizado", false,
+            "Modo otimizado (menu de graficos do jogo, abaixo do DLSS): mesmo visual com menos custo. "
+            + "No maximo 4 luzes por pixel, grama ate 64 blocos e 8 tufos. Nao muda as outras opcoes; desligado volta tudo como esta.");
+        // Chave nova: a antiga ficou gravada como true, o sinal errado (imagem tremendo).
+        dlssFlipY = Config.Bind("DLSS", "Jitter vertical invertido", true,
+            "Sinal do jitter informado ao DLSS. Testado: X e Y invertidos (true/true) deixam a imagem parada; Shift+F5 troca no jogo.");
+        dlssFlipX = Config.Bind("DLSS", "Jitter horizontal invertido", true,
+            "Junto com o vertical: Shift+F5 testa as 4 combinacoes no jogo. A certa deixa a imagem parada.");
+        dlssLight = Config.Bind("DLSS", "Modelo leve", false,
+            "false = modelo transformer (K, melhor imagem). true = modelo CNN (E), bem mais leve na GPU, imagem um pouco mais mole.");
         keyMod = Config.Bind("Teclas", "Mod grafico", "F10", "Nome da tecla (Input System) ou None.");
         keyRays = Config.Bind("Teclas", "Ray tracing", "F8", "Nome da tecla ou None.");
         keyDlss = Config.Bind("Teclas", "Modo DLSS", "F5", "Nome da tecla ou None.");
@@ -231,6 +268,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                 new AcceptableValueList<string>("Desligado", "Desempenho", "Equilibrado", "Qualidade",
                     "Ultra desempenho", "Ultra qualidade", "DLAA")));
         dlss.Bind(dlssMode, Path.GetDirectoryName(Info.Location), message => Logger.LogInfo(message));
+        dlss.BindOptimized(optimizedOn, SetOptimized);
         horizonDistance = Config.Bind("Horizonte", "Distancia", 2000f,
             new ConfigDescription("Alcance da malha grosseira do terreno já visto, em chunks. Zero desliga. A geração de terreno novo entra neste mesmo controle.",
                 new AcceptableValueRange<float>(0f, 10000f)));
@@ -271,7 +309,17 @@ public sealed class TerrainRenderer : BaseUnityPlugin
                 StartBench();
             if (Pressed(keyboard, keyMenu))
                 horizon.ToggleScreen();
-            if (Pressed(keyboard, keyDlss))
+            if (Pressed(keyboard, keyDlss) && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
+            {
+                // Shift+F5: proxima combinacao de sinais do jitter (X+Y+, X+Y-, X-Y+, X-Y-).
+                int combo = ((dlssFlipX.Value ? 2 : 0) + (dlssFlipY.Value ? 1 : 0) + 1) % 4;
+                dlssFlipX.Value = (combo & 2) != 0;
+                dlssFlipY.Value = (combo & 1) != 0;
+                ShowStatus("Shift+F5: jitter do DLSS X" + (dlssFlipX.Value ? "-" : "+") + " Y" + (dlssFlipY.Value ? "-" : "+") +
+                    " (" + (combo + 1) + "/4)");
+                Logger.LogInfo(status);
+            }
+            else if (Pressed(keyboard, keyDlss))
             {
                 string next = dlss.CycleMode();
                 ShowStatus("F5: DLSS " + (next ?? "indisponivel"));
@@ -306,7 +354,40 @@ public sealed class TerrainRenderer : BaseUnityPlugin
     private PerfBench bench;
     private float enabledAt;
     private ConfigEntry<bool> dlssFlipY;
+    private ConfigEntry<bool> dlssLight;
+    private ConfigEntry<bool> dlssFlipX;
     private ConfigEntry<int> screenLightScale;
+    private ConfigEntry<bool> optimizedOn;
+
+    // ------------------------------------------------------------------ modo otimizado
+    // Camada por cima da configuracao: so vale com o mod ligado e nao grava nada no .cfg.
+    private bool Optimized => optimizedOn.Value && enabledRenderer;
+    private const int OptimizedPixelLights = 4;     // cada luz por pixel redesenha o terreno (com raio por pixel)
+    private const int OptimizedGrassRadius = 64, OptimizedGrassDensity = 8;
+
+    private void SetOptimized(bool on)
+    {
+        optimizedOn.Value = on;
+        ShowStatus(ModText.T("optimized") + ": " + ModText.T(on ? "on" : "off"));
+        Logger.LogInfo(status);
+    }
+
+    public void OptimizedMode(string value) => SetOptimized(value == "on");
+
+    // DLSS escolhido pelo modo otimizado quando o jogador deixou o DLSS desligado:
+    // a imagem interna fica perto de 1080p em 4K e 1440p, e em 1080p so um pouco menor.
+    private static string AutoDlss(int height) =>
+        height >= 2000 ? "Desempenho" : height >= 1300 ? "Equilibrado" : "Qualidade";
+
+    private void ApplyOptimized()
+    {
+        bool opt = Optimized;
+        // DLSS automatico desligado: a saida do DLSS sai preta (a ponte nativa grava fora da ordem do Unity).
+        dlss.AutoMode = null;
+        int lights = opt ? OptimizedPixelLights : Mathf.Max(previousPixelLights, 14);
+        if (QualitySettings.pixelLightCount != lights)
+            QualitySettings.pixelLightCount = lights;
+    }
     private GrassField grassField;
     private ConfigEntry<bool> grassBladesOn;
     private ConfigEntry<bool> grassTrampleOn;
@@ -521,6 +602,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         QualitySettings.shadows = ShadowQuality.All;
         enabledRenderer = true;
         BlobShadows.Set(true);
+        CloudBlocks.Set(true);
         ReplaceTerrainMaterials();
         ConfigureChunkShadows();
         nextScan = Time.unscaledTime + 0.5f;
@@ -582,6 +664,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
     {
         if (!enabledRenderer)
             return;
+        ApplyOptimized();
         UpdateCharacters();
         SyncWind();
         UpdateSkyLight();
@@ -647,6 +730,8 @@ public sealed class TerrainRenderer : BaseUnityPlugin
             }
         }
         dlss.FlipJitterY = dlssFlipY.Value;
+        dlss.FlipJitterX = dlssFlipX.Value;
+        dlss.LightModel = dlssLight.Value;
         dlss.Tick(camera);
     }
 
@@ -858,6 +943,7 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         string T(string key) => ModText.T(key);
         m.Toggle(T("mod"), () => enabledRenderer, SetRenderer);
         m.Toggle(T("rays"), () => pathTraceOn.Value, SetRays);
+        m.Toggle(T("optimized"), () => optimizedOn.Value, SetOptimized);
         m.Toggle(T("screen"), () => screenLightOn.Value, v => screenLightOn.Value = v);
         m.Choice(T("scale"), new[] { "1", "2", "3" }, new[] { T("full"), T("half"), T("third") },
             () => Mathf.Clamp(screenLightScale.Value, 1, 3).ToString(),
@@ -873,7 +959,9 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         m.Slider(T("tufts"), 1f, 16f, 1f, "0", () => grassDensity.Value, v => grassDensity.Value = Mathf.RoundToInt(v));
         m.Slider(T("grassH"), 0.2f, 1.5f, 0.05f, "0.00", () => grassHeight.Value, v => grassHeight.Value = v);
         m.Slider(T("grassR"), 16f, 128f, 4f, "0", () => grassRadius.Value, v => grassRadius.Value = Mathf.RoundToInt(v));
+        m.Toggle(T("dlssFixX"), () => dlssFlipX.Value, v => dlssFlipX.Value = v);
         m.Toggle(T("dlssFix"), () => dlssFlipY.Value, v => dlssFlipY.Value = v);
+        m.Toggle(T("dlssLight"), () => dlssLight.Value, v => dlssLight.Value = v);
         m.Toggle(T("rain"), () => testRain, SetTestRain);
         m.Choice(T("debug"), new[] { "0", "1", "2", "3" }, new[] { T("normal"), T("valid"), T("light"), T("shadow") },
             () => screenDebug.ToString(), v => SetDebugView(int.Parse(v)));
@@ -892,7 +980,8 @@ public sealed class TerrainRenderer : BaseUnityPlugin
     private PerfBench CreateBench()
     {
         var b = new PerfBench(message => Logger.LogInfo(message));
-        b.Context = () => "DLSS " + dlssMode.Value + ", raios " + pathTraceOn.Value;
+        b.Context = () => "DLSS " + dlssMode.Value + (dlss.AutoMode != null && dlssMode.Value == "Desligado" ? " (auto " + dlss.AutoMode + ")" : "")
+            + ", raios " + pathTraceOn.Value + ", otimizado " + optimizedOn.Value;
         b.Saving = on => { Config.SaveOnConfigSet = on; if (on) Config.Reload(); };
         b.Add("raios (F8)", () => pathTraceOn.Value, v => pathTraceOn.Value = v);
         b.Add("luz de tela", () => screenLightOn.Value, v => screenLightOn.Value = v);
@@ -901,6 +990,11 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         b.Add("grama 3D", () => grassBladesOn.Value, v => grassBladesOn.Value = v);
         b.Add("pisar na grama", () => grassTrampleOn.Value, v => grassTrampleOn.Value = v);
         b.Add("horizonte (DH)", () => !horizon.Suppressed, v => horizon.Suppressed = !v);
+        b.Add("DLSS (4K nativo)", () => !dlss.Bypass && dlss.CurrentMode != "Desligado", v => dlss.Bypass = !v);
+        // Com DLSS ligado, separam o custo: reconstrucao, jitter e modelo.
+        b.Add("avaliacao do DLSS", () => dlss.CurrentMode != "Desligado" && !dlss.SkipEvaluate, v => dlss.SkipEvaluate = !v);
+        b.Add("jitter do DLSS", () => dlss.CurrentMode != "Desligado" && !dlss.NoJitter, v => dlss.NoJitter = !v);
+        b.Add("modelo K (usa E)", () => dlss.CurrentMode != "Desligado" && !dlss.LightModel, v => { dlss.LightModel = !v; dlssLight.Value = !v; });
         b.Add("bloom e feixes", () => bloom == null || bloom.enabled, v => { if (bloom != null) bloom.enabled = v; });
         return b;
     }
@@ -914,9 +1008,9 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         grassField.BladesOn = grassBladesOn.Value;
         grassField.TrampleOn = grassTrampleOn.Value;
         grassField.Strength = grassStrength.Value;
-        grassField.BladesPerBlock = grassDensity.Value;
+        grassField.BladesPerBlock = Optimized ? Mathf.Min(grassDensity.Value, OptimizedGrassDensity) : grassDensity.Value;
         grassField.Height = grassHeight.Value;
-        grassField.Radius = grassRadius.Value;
+        grassField.Radius = Optimized ? Mathf.Min(grassRadius.Value, OptimizedGrassRadius) : grassRadius.Value;
         Material plants = null;
         foreach (var entry in originals)
             if (entry.Key != null && entry.Key.shader == grass)
@@ -1365,7 +1459,9 @@ public sealed class TerrainRenderer : BaseUnityPlugin
         QualitySettings.shadowResolution = previousShadowResolution;
         Shader.SetGlobalFloat(SunShadowRange, 0f);
         enabledRenderer = false;
+        dlss.AutoMode = null;
         BlobShadows.Set(false);
+        CloudBlocks.Set(false);
         if (previousLightingPlugin != null)
         {
             previousLightingPlugin.enabled = true;

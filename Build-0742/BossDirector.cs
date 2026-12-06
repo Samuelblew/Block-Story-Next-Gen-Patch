@@ -7,7 +7,7 @@ using UnityEngine;
 
 // Regras de boss (M2). Liga em todo mob com isBoss (ou listado em "bosses" no
 // balanceamento.json). Os bosses lutam so com o proprio arsenal do jogo:
-//  - Alcance simetrico: se o boss nao alcanca o jogador, os golpes do jogador tambem nao
+//  - Alcance simetrico (desligado por padrao, config "Alcance simetrico"): se o boss nao alcanca o jogador, os golpes do jogador tambem nao
 //    ferem o boss. "Nao alcanca" = jogador dentro de bloco ou com terreno entre os dois
 //    por mais de 1 s, ou em cima de pilar/bloco perto do boss (mais de 2,5 blocos acima,
 //    a ate 12 blocos na horizontal) sem contato corpo a corpo por 3 s. Atirar de longe no
@@ -23,6 +23,7 @@ internal static class BossRules
     [ThreadStatic] private static bool bossHitOnPet;
     private static float nextHiddenNotice;
 
+    public static bool SymmetricReach;
     public static bool PetDownAnyDamage = true;
     public static float PetReviveMinutes = 2f;
 
@@ -40,7 +41,7 @@ internal static class BossRules
         Patch(h, AccessTools.Method(typeof(SummonerRevive), "OnEnable"), null, nameof(ReviveOnEnablePostfix), null);
         Patch(h, AccessTools.Method(typeof(BehaviourController), "AIUpdate"), nameof(DownedAIPrefix), null, null);
         Patch(h, AccessTools.Method(typeof(SummonerRevive), "KillPet"), nameof(ReviveKillPrefix), null, null);
-        log.LogInfo($"Bosses: alcance simetrico; pet caido por {PetDownedSeconds} s {(PetDownAnyDamage ? "em qualquer golpe fatal" : "so contra boss")}; pet morto revive em {PetReviveMinutes} min.");
+        log.LogInfo($"Bosses: alcance simetrico {(SymmetricReach ? "ligado" : "desligado")}; pet caido por {PetDownedSeconds} s {(PetDownAnyDamage ? "em qualquer golpe fatal" : "so contra boss")}; pet morto revive em {PetReviveMinutes} min.");
     }
 
     private static void Patch(Harmony h, System.Reflection.MethodBase m, string pre, string post, string fin)
@@ -118,7 +119,7 @@ internal static class BossRules
     // Golpe do jogador num boss que nao alcanca o jogador: nao fere.
     private static bool BossHitPrefix(Health __instance, float adj, HealthBase from)
     {
-        if (adj >= 0f || from == null || !from.CompareTag("Player"))
+        if (!SymmetricReach || adj >= 0f || from == null || !from.CompareTag("Player"))
             return true;
         var d = __instance.GetComponent<BossDirector>();
         if (d == null || !d.Entrenched)

@@ -17,7 +17,8 @@ internal static class SpiffoContent
     public const string Art = "Spiffo";
     public const string ItemName = "Spiffo Soul";
     public const byte NpcId = 164;                 // logo depois do ultimo MOBTypes do jogo
-    private const float SpeedUp = 1.15f;           // um pouco mais rapido que o molde
+    private const float SpeedUp = 1.5f;            // mais rapido que o molde (era 1.15; +30%)
+    public const float StepSpeed = 1.3f;           // passos de andar/correr acompanham o +30%
     private const int PetType = 20;                // PetNames.Type vai ate 18 (19 = Length)
     private const int ItemId = 900;
     private const string SummonerName = "SpiffoSummoner";

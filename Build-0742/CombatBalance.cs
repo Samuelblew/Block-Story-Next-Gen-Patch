@@ -39,6 +39,9 @@ internal static class CombatBalance
     private static JObject BossByName(string name) => name != null && bosses.TryGetValue(name, out JObject o) ? o : null;
     public static string FilePath;
 
+    // Multiplicador do dano de todas as armas (categoria Armas do jogo), por cima dos valores.
+    public static float WeaponScale = 1f;
+
     public static void Install(BepInEx.Logging.ManualLogSource logger, bool percentArmor, float armorScale)
     {
         log = logger;
@@ -187,11 +190,11 @@ internal static class CombatBalance
     {
         if (mobs.Count == 0 || statsAppliedRef(__instance))
             return;
-        string key = __instance.gameObject.name.Replace("(Clone)", "").Trim();
+        string key = MobVariants.BalanceKey(__instance) ?? __instance.gameObject.name.Replace("(Clone)", "").Trim();
         // Tier do mob no nome: o de progressao (bosses/elites/final) ou o do lugar onde nasceu.
         var tag = __instance.GetComponent<MobTierTag>() ?? __instance.gameObject.AddComponent<MobTierTag>();
         tag.Text = TierText(LocationTier(__instance.transform.position));
-        if (!mobs.TryGetValue(key, out JObject o))
+        if (!mobs.TryGetValue(key, out JObject o) && (o = MobVariants.Defaults(key)) == null)
             return;
         if (o["tier"] != null)
             tag.Text = o["tier"].Type == JTokenType.Integer ? TierText(o["tier"].Value<int>()) : TierText(o["tier"].Value<string>());
@@ -299,7 +302,7 @@ internal static class CombatBalance
 
     public static void ApplyItems()
     {
-        if (items.Count == 0)
+        if (items.Count == 0 && Mathf.Approximately(WeaponScale, 1f))
             return;
         applied.RemoveWhere(d => d == null);
         foreach (var db in UnityEngine.Object.FindObjectsByType<InvDatabase>(FindObjectsInactive.Include))
@@ -342,8 +345,13 @@ internal static class CombatBalance
         int changed = 0;
         foreach (var item in db.items)
         {
-            if (item == null || !items.TryGetValue(item.name, out JObject o))
+            if (item == null)
                 continue;
+            if (!items.TryGetValue(item.name, out JObject o))
+            {
+                ScaleWeapon(item);
+                continue;
+            }
             changed++;
             if (Get(o, "durabilidade", out float v)) item.durability = Mathf.Max(1, Mathf.RoundToInt(v));
             if (Get(o, "preco", out v)) item.price = Mathf.RoundToInt(v);
@@ -367,8 +375,42 @@ internal static class CombatBalance
                             break;
                         }
                 }
+            ScaleWeapon(item);
         }
         return changed;
+    }
+
+    // Uma vez por banco de itens (ApplyTo roda uma vez por banco): nao acumula.
+    private static void ScaleWeapon(InvBaseItem item)
+    {
+        if (Mathf.Approximately(WeaponScale, 1f) || item.category != InvBaseItem.CreativeCategory.Weapons || item.effects == null)
+            return;
+        foreach (var ef in item.effects)
+            if (ef != null && IsDamage(ef.id))
+                ef.amount *= WeaponScale;
+    }
+
+    private static bool IsDamage(InvEffect.Identifier id)
+    {
+        switch (id)
+        {
+            case InvEffect.Identifier.NormalDamage:
+            case InvEffect.Identifier.FireMagic:
+            case InvEffect.Identifier.EarthMagic:
+            case InvEffect.Identifier.LightningMagic:
+            case InvEffect.Identifier.DarkMagic:
+            case InvEffect.Identifier.PoisonDamage:
+            case InvEffect.Identifier.AcidDamage:
+            case InvEffect.Identifier.SwordDamage:
+            case InvEffect.Identifier.BowDamage:
+            case InvEffect.Identifier.GunDamage:
+            case InvEffect.Identifier.Magic:
+            case InvEffect.Identifier.RadialDamage:
+            case InvEffect.Identifier.IceMagic:
+                return true;
+            default:
+                return false;
+        }
     }
 }
 

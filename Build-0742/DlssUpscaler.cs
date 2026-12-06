@@ -11,7 +11,16 @@ using UnityEngine.Rendering;
 public sealed class DlssUpscaler
 {
     public static DlssUpscaler Active { get; private set; }
-    public bool FlipJitterY { get; set; } = true;
+    public bool FlipJitterY { get; set; }
+    public bool FlipJitterX { get; set; }
+    // F12: desliga o DLSS so durante a medicao, sem mexer no modo escolhido.
+    public bool Bypass { get; set; }
+    // F12: caminho do DLSS sem a reconstrucao (mundo em resolucao menor, ampliado simples).
+    public bool SkipEvaluate { get; set; }
+    // F12: sem o deslocamento de subpixel por quadro.
+    public bool NoJitter { get; set; }
+    // Modelo leve (CNN, preset E) no lugar do transformer (K): bem mais barato na GPU.
+    public bool LightModel { get; set; }
 
     private ConfigEntry<string> mode;
     private Action<string> log;
@@ -19,18 +28,27 @@ public sealed class DlssUpscaler
     private Material motionMaterial;
     private CommandBuffer motionBuffer;
     private RenderTexture motionTarget;
+    private RenderTexture depthTarget;
     private Camera world;
     private Camera present;
     private RenderTexture color;
     private RenderTexture motion;
     private RenderTexture output;
     private RenderTexture display;
+    // Copia propria da profundidade: o _CameraDepthTexture do Unity muda de textura.
+    private RenderTexture depthCopy;
+    // Enderecos nativos guardados ao criar as texturas. GetNativeTexturePtr espera a
+    // thread de renderizacao: chamado a cada quadro, travava o processador (~17 ms).
+    private IntPtr colorPtr, motionPtr, outputPtr, depthPtr;
+    private static readonly int CameraDepth = Shader.PropertyToID("_CameraDepthTexture");
     private Matrix4x4 gpuClean = Matrix4x4.identity;
     private Matrix4x4 view = Matrix4x4.identity;
     private Matrix4x4 previousGpu = Matrix4x4.identity;
     private Matrix4x4 previousView = Matrix4x4.identity;
     private Matrix4x4 jitteredVp = Matrix4x4.identity;
     private Matrix4x4 previousJitteredVp = Matrix4x4.identity;
+    private Matrix4x4 cleanVp = Matrix4x4.identity;
+    private Matrix4x4 previousCleanVp = Matrix4x4.identity;
     private Vector3 previousPosition;
     private bool havePrevious;
     private Transform inGameContent;
@@ -58,9 +76,12 @@ public sealed class DlssUpscaler
         Active = this;
         try
         {
-            if (DlssNative.Load(directory) == IntPtr.Zero)
+            // O Unity so entrega a interface D3D12 (UnityPluginLoad) a DLL que ele mesmo
+            // carrega da pasta Plugins do jogo: a ponte e copiada para la antes do primeiro uso.
+            string deployed = DlssNative.Deploy(directory, out string deployError);
+            if (deployed == null)
             {
-                Report("DLSS não encontrou BsDlss.dll na pasta do mod.");
+                Report("DLSS não instalou BsDlss.dll em Plugins: " + deployError);
                 return;
             }
             nativeBytes = DlssNative.FrameBytes();
@@ -81,6 +102,9 @@ public sealed class DlssUpscaler
             int code = DlssNative.Startup(directory);
             started = code == 0;
             Report(ReadMessage());
+            Report(DlssNative.UnityReady() != 0
+                ? "DLSS recebeu a interface D3D12 do Unity (" + deployed + ")."
+                : "DLSS sem a interface D3D12 do Unity: o Unity não chamou UnityPluginLoad (" + deployed + ").");
         }
         catch (Exception error)
         {
@@ -98,7 +122,7 @@ public sealed class DlssUpscaler
 
     public void Tick(Camera camera)
     {
-        if (!started || mode == null || ModeIndex() == 0 || camera == null || motionMaterial == null)
+        if (Bypass || !started || mode == null || ModeIndex() == 0 || camera == null || motionMaterial == null)
         {
             Restore();
             return;
@@ -158,6 +182,32 @@ public sealed class DlssUpscaler
 
     public string CurrentMode => mode != null ? mode.Value : Modes[0];
 
+    // Modo usado quando o jogador deixou o DLSS desligado (o modo Otimizado escolhe um).
+    private string autoMode;
+    public string AutoMode
+    {
+        get => autoMode;
+        set
+        {
+            if (value == autoMode)
+                return;
+            autoMode = value;
+            havePrevious = false;
+        }
+    }
+
+    // Linha "Otimizado" (Desligado/Ligado) logo abaixo do DLSS nos graficos do jogo.
+    private ConfigEntry<bool> optimized;
+    private Action<bool> setOptimized;
+    private readonly List<UIRadios> optimizedLists = new List<UIRadios>();
+    private const string OptimizedRow = "Otimizado";
+
+    public void BindOptimized(ConfigEntry<bool> entry, Action<bool> set)
+    {
+        optimized = entry;
+        setOptimized = set;
+    }
+
     private readonly List<UIRadios> menuLists = new List<UIRadios>();
     private static FieldInfo optionsField;
     private static FieldInfo checkboxField;
@@ -167,6 +217,7 @@ public sealed class DlssUpscaler
     // escolheu modo). Le direto qual opcao esta marcada.
     private void PollMenu()
     {
+        PollOptimized();
         if (mode == null)
             return;
         for (int l = menuLists.Count - 1; l >= 0; l--)
@@ -202,6 +253,80 @@ public sealed class DlssUpscaler
         }
     }
 
+    // Cada lista so muda a opcao quando a marcacao dela muda (clique). Se a opcao mudou
+    // por fora (menu do mod), a lista e remarcada; antes a lista atrasada desfazia a troca.
+    private readonly Dictionary<UIRadios, string> optimizedShown = new Dictionary<UIRadios, string>();
+
+    private void PollOptimized()
+    {
+        if (optimized == null)
+            return;
+        string want = optimized.Value ? "on" : "off";
+        for (int l = optimizedLists.Count - 1; l >= 0; l--)
+        {
+            UIRadios list = optimizedLists[l];
+            if (list == null)
+            {
+                optimizedLists.RemoveAt(l);
+                continue;
+            }
+            if (!list.gameObject.activeInHierarchy)
+                continue;
+            string chosen = Checked(list);
+            if (chosen == null)
+                continue;
+            optimizedShown.TryGetValue(list, out string shown);
+            if (shown != null && chosen != shown)
+            {
+                optimizedShown[list] = chosen;
+                if (chosen != want)
+                {
+                    setOptimized?.Invoke(chosen == "on");
+                    want = chosen;
+                }
+                continue;
+            }
+            if (chosen != want)
+                Mark(list, want);
+            optimizedShown[list] = want;
+        }
+    }
+
+    private static string Checked(UIRadios list)
+    {
+        optionsField = optionsField ?? typeof(UIRadios).GetField("options");
+        if (!(optionsField?.GetValue(list) is IList options))
+            return null;
+        foreach (var option in options)
+        {
+            if (option == null)
+                continue;
+            var type = option.GetType();
+            checkboxField = checkboxField ?? type.GetField("checkbox");
+            optionValueField = optionValueField ?? type.GetField("value");
+            if (checkboxField?.GetValue(option) is UICheckbox box && box != null && box.isChecked)
+                return optionValueField?.GetValue(option) as string;
+        }
+        return null;
+    }
+
+    private static void Mark(UIRadios list, string value)
+    {
+        optionsField = optionsField ?? typeof(UIRadios).GetField("options");
+        if (!(optionsField?.GetValue(list) is IList options))
+            return;
+        foreach (var option in options)
+        {
+            if (option == null)
+                continue;
+            var type = option.GetType();
+            checkboxField = checkboxField ?? type.GetField("checkbox");
+            optionValueField = optionValueField ?? type.GetField("value");
+            if (checkboxField?.GetValue(option) is UICheckbox box && box != null)
+                box.isChecked = (optionValueField?.GetValue(option) as string) == value;
+        }
+    }
+
     public void InstallInGameMenu(GameObject receiver)
     {
         PollMenu();
@@ -232,6 +357,8 @@ public sealed class DlssUpscaler
             bool playing = Listed(playingPages, content) || InLoadedWorld(content);
             if (HasDlss(content))
             {
+                if (optimized != null && !HasChild(content, OptimizedRow))
+                    InstallOptimized(content, receiver);
                 if (playing)
                     inGameContent = content;
                 continue;
@@ -242,6 +369,8 @@ public sealed class DlssUpscaler
                 break;
             if (!InstallInto(content, receiver))
                 continue;
+            if (optimized != null)
+                InstallOptimized(content, receiver);
             if (playing)
             {
                 inGameContent = content;
@@ -311,17 +440,93 @@ public sealed class DlssUpscaler
         return true;
     }
 
+    private static bool HasChild(Transform content, string name)
+    {
+        for (int i = 0; i < content.childCount; i++)
+            if (content.GetChild(i).name == name)
+                return true;
+        return false;
+    }
+
+    // Mesma montagem da linha do DLSS (copia da lista de resolucao), uma linha abaixo dela.
+    private bool InstallOptimized(Transform content, GameObject receiver)
+    {
+        UIRadios template = FindRadioTemplate();
+        if (template == null || template.prefab == null)
+            return false;
+        var holder = new GameObject("Otimizado holder");
+        holder.SetActive(false);
+        var cloneObject = UnityEngine.Object.Instantiate(template.gameObject, holder.transform);
+        foreach (var preference in cloneObject.GetComponents<RadiosPreference>())
+            UnityEngine.Object.DestroyImmediate(preference);
+        var clone = cloneObject.GetComponent<UIRadios>();
+        var field = typeof(UIRadios).GetField("options");
+        var options = (IList)field.GetValue(clone);
+        if (options == null)
+        {
+            UnityEngine.Object.Destroy(holder);
+            return false;
+        }
+        var optionType = field.FieldType.GetGenericArguments()[0];
+        options.Clear();
+        foreach (string v in new[] { "off", "on" })
+        {
+            var option = Activator.CreateInstance(optionType);
+            optionType.GetField("name").SetValue(option, ModText.T(v));
+            optionType.GetField("value").SetValue(option, v);
+            optionType.GetField("translate").SetValue(option, false);
+            options.Add(option);
+        }
+        clone.colums = 2;
+        clone.functionName = "OptimizedMode";
+        clone.eventReceiver = receiver;
+        clone.value = optimized.Value ? "on" : "off";
+        cloneObject.name = OptimizedRow;
+        optimizedLists.Add(clone);
+
+        float gap = RowGap(content);
+        float lowest = LowestChild(content);
+        float x = 0f;
+        foreach (Transform child in content)
+        {
+            if (child.name.StartsWith("Slider", System.StringComparison.Ordinal))
+            {
+                x = child.localPosition.x;
+                break;
+            }
+        }
+        var title = CloneTitle(content, holder.transform);
+        cloneObject.transform.SetParent(content, false);
+        cloneObject.transform.localPosition = new Vector3(x, lowest - gap * 2f, 0f);
+        if (title != null)
+        {
+            title.name = OptimizedRow + " titulo";
+            title.transform.SetParent(content, false);
+            title.text = ModText.T("optimized");
+            title.transform.localPosition = new Vector3(x, lowest - gap, 0f);
+        }
+        UnityEngine.Object.Destroy(holder);
+        cloneObject.SetActive(true);
+        if (title != null)
+            title.gameObject.SetActive(true);
+        var scroll = content.GetComponentInParent<UIDraggablePanel>();
+        if (scroll != null)
+            scroll.UpdateScrollbars(true);
+        Report("Otimizado entrou nos gráficos do jogo, abaixo do DLSS.");
+        return true;
+    }
+
     private static void RemoveMisplaced()
     {
         var doomed = new List<GameObject>();
         foreach (var radios in Resources.FindObjectsOfTypeAll<UIRadios>())
         {
-            if (radios != null && radios.gameObject.name == "DLSS" && !BesideQualitySliders(radios.transform))
+            if (radios != null && (radios.gameObject.name == "DLSS" || radios.gameObject.name == OptimizedRow) && !BesideQualitySliders(radios.transform))
                 doomed.Add(radios.gameObject);
         }
         foreach (var label in Resources.FindObjectsOfTypeAll<UILabel>())
         {
-            if (label != null && label.gameObject.name == "DLSS titulo" && !BesideQualitySliders(label.transform))
+            if (label != null && (label.gameObject.name == "DLSS titulo" || label.gameObject.name == OptimizedRow + " titulo") && !BesideQualitySliders(label.transform))
                 doomed.Add(label.gameObject);
         }
         for (int i = 0; i < doomed.Count; i++)
@@ -455,7 +660,7 @@ public sealed class DlssUpscaler
         {
             if (radios == null || radios.prefab == null || !radios.gameObject.scene.IsValid())
                 continue;
-            if (radios.gameObject.name == "DLSS")
+            if (radios.gameObject.name == "DLSS" || radios.gameObject.name == OptimizedRow)
                 continue;
             if (fallback == null)
                 fallback = radios;
@@ -536,7 +741,7 @@ public sealed class DlssUpscaler
 
     public void BeforeRender(Camera camera)
     {
-        if (camera != world || color == null || motion == null || output == null || motionMaterial == null)
+        if (camera != world || color == null || motion == null || output == null || depthCopy == null || motionMaterial == null)
             return;
         camera.depthTextureMode |= DepthTextureMode.Depth;
         camera.ResetProjectionMatrix();
@@ -544,8 +749,8 @@ public sealed class DlssUpscaler
         gpuClean = GL.GetGPUProjectionMatrix(clean, true);
         view = camera.worldToCameraMatrix;
         int phase = Time.frameCount % 8 + 1;
-        float jitterX = Halton(phase, 2) - 0.5f;
-        float jitterY = Halton(phase, 3) - 0.5f;
+        float jitterX = NoJitter ? 0f : Halton(phase, 2) - 0.5f;
+        float jitterY = NoJitter ? 0f : Halton(phase, 3) - 0.5f;
         Matrix4x4 jittered = clean;
         jittered.m02 += jitterX * 2f / color.width;
         jittered.m12 += jitterY * 2f / color.height;
@@ -555,18 +760,22 @@ public sealed class DlssUpscaler
         camera.targetTexture = color;
         Matrix4x4 gpuJitter = GL.GetGPUProjectionMatrix(jittered, true);
         jitteredVp = gpuJitter * view;
+        cleanVp = gpuClean * view;
         if (!havePrevious)
         {
             previousGpu = gpuClean;
             previousView = view;
             previousJitteredVp = jitteredVp;
+            previousCleanVp = cleanVp;
             previousPosition = camera.transform.position;
         }
-        motionMaterial.SetMatrix(InvVp, jitteredVp.inverse);
-        motionMaterial.SetMatrix(PrevVp, previousJitteredVp);
+        // Vetores de movimento sem jitter (padrao recomendado pela NVIDIA): so o
+        // deslocamento informado ao DLSS depende do sinal do jitter.
+        motionMaterial.SetMatrix(InvVp, cleanVp.inverse);
+        motionMaterial.SetMatrix(PrevVp, previousCleanVp);
         motionMaterial.SetVector(MotionSize, new Vector4(color.width, color.height, jitterX, jitterY));
         EnsureMotion(camera);
-        frame.jitterX = jitterX;
+        frame.jitterX = FlipJitterX ? -jitterX : jitterX;
         // O DLSS le o jitter em pixels da textura de entrada (y para baixo). No
         // DirectX a camera desenha numa textura com o y invertido: o mesmo jitter
         // da projecao aparece com o sinal trocado na textura (imagem tremendo).
@@ -581,6 +790,7 @@ public sealed class DlssUpscaler
         previousGpu = gpuClean;
         previousView = view;
         previousJitteredVp = jitteredVp;
+        previousCleanVp = cleanVp;
         previousPosition = camera.transform.position;
         havePrevious = true;
         if (camera != null)
@@ -597,45 +807,39 @@ public sealed class DlssUpscaler
             return false;
         if (world != null && world.targetTexture == color)
             world.targetTexture = null;
-        var bloom = world != null ? world.GetComponent<TerrainBloom>() : null;
-        if (bloom != null)
-            bloom.ApplyInPlace(color);
+        // O bloom ja roda sozinho na camera do mundo (OnRenderImage grava em color):
+        // aplicar de novo aqui dobrava brilho, feixes e agua (cores estouradas).
+        if (SkipEvaluate)
+        {
+            Graphics.Blit(color, destination);
+            return true;
+        }
         Sanitize();
         Publish();
         IntPtr callback = DlssNative.Event();
         if (callback != IntPtr.Zero)
             GL.IssuePluginEvent(callback, 1);
-        Texture image = display != null && DlssNative.Shown() != 0 ? display : color;
+        // A saida do DLSS e escrita na lista de comandos do Unity antes deste Blit.
+        Texture image = DlssNative.Shown() != 0 ? output : color;
         Graphics.Blit(image, destination);
-        ProbeImages(image == display);
+        ReportGpuTime();
         return true;
     }
 
-    private float nextImageProbe;
+    private float nextGpuReport;
 
-    // Diagnostico: centro da entrada (mundo desenhado) e da saida (DLSS). Mostra se
-    // uma tela preta vem antes do DLSS ou dele.
-    private void ProbeImages(bool shownDlss)
+    // Quanto o DLSS custa na GPU (carimbos de tempo na lista de comandos).
+    private void ReportGpuTime()
     {
-        if (Time.unscaledTime < nextImageProbe || !SystemInfo.supportsAsyncGPUReadback || color == null)
+        if (Time.unscaledTime < nextGpuReport)
             return;
-        nextImageProbe = Time.unscaledTime + 5f;
-        RenderTexture input = color;
-        RenderTexture result = shownDlss ? display : null;
-        AsyncGPUReadback.Request(input, 0, input.width / 2, 1, input.height / 2, 1, 0, 1, TextureFormat.RGBAFloat, a =>
-        {
-            Vector4 inValue = a.hasError ? new Vector4(-1, -1, -1, -1) : (Vector4)a.GetData<Vector4>()[0];
-            if (result == null)
-            {
-                Report("DLSS diagnostico: entrada " + inValue.ToString("0.000") + ", saida do DLSS ainda nao mostrada.");
-                return;
-            }
-            AsyncGPUReadback.Request(result, 0, result.width / 2, 1, result.height / 2, 1, 0, 1, TextureFormat.RGBAFloat, b =>
-            {
-                Vector4 outValue = b.hasError ? new Vector4(-1, -1, -1, -1) : (Vector4)b.GetData<Vector4>()[0];
-                Report("DLSS diagnostico: entrada " + inValue.ToString("0.000") + ", saida " + outValue.ToString("0.000") + ".");
-            });
-        });
+        nextGpuReport = Time.unscaledTime + 15f;
+        float ms = DlssNative.GpuMs();
+        if (ms > 0f)
+            Report("DLSS na GPU: " + ms.ToString("0.00") + " ms por quadro (" + (LightModel ? "modelo leve E" : "modelo K") +
+                ", " + color.width + "x" + color.height + " para " + output.width + "x" + output.height + "); quadro " +
+                (Time.smoothDeltaTime * 1000f).ToString("0.0") + " ms, VSync " + QualitySettings.vSyncCount +
+                ", limite " + Application.targetFrameRate + ", jitter X" + (FlipJitterX ? "-" : "+") + " Y" + (FlipJitterY ? "-" : "+") + ".");
     }
 
     private ComputeShader sanitizer;
@@ -674,21 +878,20 @@ public sealed class DlssUpscaler
 
     private void Publish()
     {
-        var depthTex = Shader.GetGlobalTexture("_CameraDepthTexture") as RenderTexture;
-        bool depthMatches = depthTex != null && depthTex.width == color.width && depthTex.height == color.height;
-        frame.color = color.GetNativeTexturePtr();
-        frame.depth = depthMatches ? depthTex.GetNativeTexturePtr() : color.GetNativeDepthBufferPtr();
-        frame.depthIsTexture = depthMatches ? 1 : 0;
-        frame.motion = motion.GetNativeTexturePtr();
-        frame.output = output.GetNativeTexturePtr();
-        frame.display = display != null ? display.GetNativeTexturePtr() : IntPtr.Zero;
+        frame.color = colorPtr;
+        frame.depth = depthPtr;
+        frame.depthIsTexture = 1;
+        frame.motion = motionPtr;
+        frame.output = outputPtr;
+        frame.display = IntPtr.Zero;
         frame.renderW = color.width;
         frame.renderH = color.height;
         frame.outW = output.width;
         frame.outH = output.height;
         frame.mode = ModeIndex();
         frame.hdr = world != null && world.allowHDR ? 1 : 0;
-        frame.motionJittered = 1;
+        frame.motionJittered = 0;
+        frame.preset = LightModel ? 1 : 0;
         frame.depthInverted = 1;
         frame.orthographic = world != null && world.orthographic ? 1 : 0;
         frame.nearPlane = world != null ? world.nearClipPlane : 0.05f;
@@ -776,20 +979,33 @@ public sealed class DlssUpscaler
             : RenderTextureFormat.Default;
         bool resized = color == null || color.width != renderW || color.height != renderH;
         // Escrita por compute: a imagem e saneada (NaN/Inf) antes do DLSS.
-        Replace(ref color, renderW, renderH, 24, format, sanitizer != null);
-        Replace(ref motion, renderW, renderH, 0, RenderTextureFormat.RGHalf, false);
-        Replace(ref output, outW, outH, 0, format, true);
-        Replace(ref display, outW, outH, 0, format, false);
+        bool changed = Replace(ref color, renderW, renderH, 24, format, sanitizer != null);
+        changed |= Replace(ref motion, renderW, renderH, 0, RenderTextureFormat.RGHalf, false);
+        changed |= Replace(ref output, outW, outH, 0, format, true);
+        changed |= Replace(ref depthCopy, renderW, renderH, 0, RenderTextureFormat.RFloat, false);
+        if (changed || colorPtr == IntPtr.Zero)
+        {
+            depthCopy.filterMode = FilterMode.Point;
+            colorPtr = color.GetNativeTexturePtr();
+            motionPtr = motion.GetNativeTexturePtr();
+            outputPtr = output.GetNativeTexturePtr();
+            depthPtr = depthCopy.GetNativeTexturePtr();
+        }
+        if (display != null)
+        {
+            display.Release();
+            display = null;
+        }
         if (resized)
             havePrevious = false;
         motion.filterMode = FilterMode.Point;
     }
 
-    private static void Replace(ref RenderTexture target, int width, int height, int depth, RenderTextureFormat format, bool randomWrite)
+    private static bool Replace(ref RenderTexture target, int width, int height, int depth, RenderTextureFormat format, bool randomWrite)
     {
-        if (target != null && target.width == width && target.height == height && target.format == format &&
+        if (target != null && target.IsCreated() && target.width == width && target.height == height && target.format == format &&
             (!randomWrite || target.enableRandomWrite))
-            return;
+            return false;
         if (target != null)
             target.Release();
         target = new RenderTexture(width, height, depth, format)
@@ -802,18 +1018,21 @@ public sealed class DlssUpscaler
             wrapMode = TextureWrapMode.Clamp
         };
         target.Create();
+        return true;
     }
 
     private void EnsureMotion(Camera camera)
     {
-        if (motionBuffer != null && motionTarget == motion)
+        if (motionBuffer != null && motionTarget == motion && depthTarget == depthCopy)
             return;
         if (motionBuffer != null)
             camera.RemoveCommandBuffer(CameraEvent.AfterEverything, motionBuffer);
         motionBuffer = new CommandBuffer { name = "Block Story DLSS motion" };
         motionBuffer.Blit(BuiltinRenderTextureType.CameraTarget, motion, motionMaterial);
+        motionBuffer.Blit(new RenderTargetIdentifier(CameraDepth), depthCopy);
         camera.AddCommandBuffer(CameraEvent.AfterEverything, motionBuffer);
         motionTarget = motion;
+        depthTarget = depthCopy;
     }
 
     private void Restore()
@@ -861,6 +1080,8 @@ public sealed class DlssUpscaler
     private int ModeIndex()
     {
         string value = mode != null ? mode.Value : Modes[0];
+        if (value == Modes[0] && !string.IsNullOrEmpty(autoMode))
+            value = autoMode;
         for (int i = 0; i < Modes.Length; i++)
         {
             if (Modes[i] == value)
@@ -969,7 +1190,7 @@ public struct BsFrame
     public int mode;
     public int hdr;
     public int motionJittered;
-    public int reserved;
+    public int preset;
     public IntPtr display;
 }
 
@@ -1005,7 +1226,64 @@ static class DlssNative
     [DllImport("BsDlss", CallingConvention = CallingConvention.Cdecl)]
     private static extern int BsDlss_Shown();
 
-    public static IntPtr Load(string directory) => LoadLibrary(System.IO.Path.Combine(directory, "BsDlss.dll"));
+    [DllImport("BsDlss", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int BsDlss_UnityReady();
+
+    [DllImport("BsDlss", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int BsDlss_GpuMicros();
+
+    // Tempo medio do DLSS na GPU, em milissegundos (0 sem medida).
+    public static float GpuMs()
+    {
+        try { return BsDlss_GpuMicros() / 1000f; }
+        catch (EntryPointNotFoundException) { return 0f; }
+    }
+
+    public static int UnityReady()
+    {
+        try { return BsDlss_UnityReady(); }
+        catch (EntryPointNotFoundException) { return 0; }
+    }
+
+    // Copia a BsDlss.dll do mod para <jogo>_Data/Plugins/x86_64 (so se mudou). O Unity
+    // carrega dali no primeiro DllImport e chama UnityPluginLoad. Devolve o caminho ou null.
+    public static string Deploy(string directory, out string error)
+    {
+        error = null;
+        string source = System.IO.Path.Combine(directory, "BsDlss.dll");
+        string folder = System.IO.Path.Combine(UnityEngine.Application.dataPath, "Plugins", "x86_64");
+        string target = System.IO.Path.Combine(folder, "BsDlss.dll");
+        try
+        {
+            if (!System.IO.File.Exists(source))
+            {
+                error = "BsDlss.dll ausente na pasta do mod";
+                return null;
+            }
+            System.IO.Directory.CreateDirectory(folder);
+            bool same = System.IO.File.Exists(target) && SameBytes(source, target);
+            if (!same)
+                System.IO.File.Copy(source, target, true);
+            return target;
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+            return System.IO.File.Exists(target) ? target : null;
+        }
+    }
+
+    private static bool SameBytes(string a, string b)
+    {
+        var x = System.IO.File.ReadAllBytes(a);
+        var y = System.IO.File.ReadAllBytes(b);
+        if (x.Length != y.Length)
+            return false;
+        for (int i = 0; i < x.Length; i++)
+            if (x[i] != y[i])
+                return false;
+        return true;
+    }
 
     public static int FrameBytes() => BsDlss_FrameBytes();
 
