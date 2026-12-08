@@ -14,7 +14,9 @@ A graphics and gameplay overhaul mod for **Block Story** (BepInEx 5, Unity built
 - Real shadows for mobs: the round blob under them is hidden while the mod's renderer is on (F10 toggles)
 - 3D grass tufts that bend when the player or mobs walk through them
 - Water with reflections and refraction
-- NVIDIA DLSS (Super Resolution) on RTX GPUs
+- NVIDIA DLSS (Super Resolution) on RTX GPUs. It now draws into the game's own frame (no more black screen), but in this game it often doesn't raise FPS: most of the cost is geometry that a lower resolution doesn't make cheaper
+- **Optimized** switch under DLSS in the game's graphics menu: same look with fewer per-pixel lights and lighter 3D grass
+- The game's cloud blocks are invisible while the mod's renderer is on (the volumetric clouds replace them)
 - All settings in the in-game **ESC > Graphics** menu, in the game's language (Portuguese, English, Spanish); rebindable shortcut keys
 - First run picks settings for your GPU
 
@@ -44,6 +46,14 @@ The whole combat side of the game now follows one set of numbers, in `BepInEx/co
 ## Mobs and items
 - Mobs keep moving off screen, turn faster, face the way they walk and wander like in Minecraft.
 - Dropped items last longer, merge into stacks, get saved with the world and no longer freeze in the air.
+- A mob that dies without the player (fall, lava, another mob) drops its items, with no XP or achievement.
+- Name and health above mobs and NPCs only show when you aim at them up close, or for a few seconds after they take damage.
+- **Sea creatures:** Tentaclon, Megalodon and the prehistoric creatures of space (Tylosaurus, Liopleurodon, Dunkleosteus) are twice as large. Their Earth equivalents, the **Mosasaur**, **Pliosaur** and **Placoderm**, live in Earth's deep and medium seas, with Earth-tier strength and loot.
+- **Special drops** (the rare item some mobs drop at high level) are always reachable: bosses always drop theirs, and no mob asks for a level above its own maximum.
+
+## Recipes and weapons
+- Recipes for mob spawners (bosses and monsters), player armor (helmet, chest, pants, boots) and swords are unlocked from the start. The materials are the same.
+- All weapons deal **50% more damage** (`Dano das armas` in the `[Combate]` config section; 1 = no buff).
 
 ## Spiffo
 A new character with its own toon shader and animations:
@@ -84,7 +94,13 @@ Mudanças de jogabilidade: fornalha funde o lote inteiro em 5 s, bigorna consert
 
 **Rebalanceamento:** regiões divididas em tiers de T1 a T5 (o nome do mob mostra o tier), armadura em porcentagem, dano vindo só da arma e do equipamento, vida e dano novos para mobs e bosses, baús por tier, e pets que caem por 30 segundos em vez de morrer. As missões diárias agora repetem por dia do jogo, e o presente de login saiu. Os números ficam em `BepInEx/config/BlockStory/balanceamento.json`.
 
-**Mobs e itens:** os mobs continuam se mexendo fora da tela, viram mais rápido e passeiam como no Minecraft. Os itens no chão são 3D, duram mais, se juntam e são salvos com o mundo.
+**Mobs e itens:** os mobs continuam se mexendo fora da tela, viram mais rápido e passeiam como no Minecraft. Os itens no chão são 3D, duram mais, se juntam e são salvos com o mundo. Mob que morre sem o jogador solta os itens (sem XP nem conquista). O nome e a vida em cima dos mobs só aparecem ao mirar de perto ou logo depois de um golpe.
+
+**Criaturas marinhas:** Tentaclon, Megalodon e os pré-históricos do espaço (Tylosaurus, Liopleurodon, Dunkleosteus) ficaram 2x maiores. Os equivalentes da Terra, **Mossassauro**, **Pliossauro** e **Placodermo**, vivem nos mares fundos e médios da Terra, com força e loot desse nível. Os drops especiais de nível alto sempre podem cair: bosses sempre soltam o deles.
+
+**Receitas e armas:** spawners de mob, armaduras do jogador e espadas já vêm liberados (os materiais são os mesmos). Todas as armas dão **50% a mais de dano** (`[Combate] Dano das armas`).
+
+**Gráficos:** chave **Otimizado** abaixo do DLSS nos gráficos do jogo (mesmo visual, menos custo), e os blocos de nuvem do jogo ficam invisíveis com o renderizador do mod (as nuvens volumétricas os substituem). O DLSS agora funciona sem tela preta, mas neste jogo costuma não aumentar o FPS.
 
 **Spiffo:** um personagem novo, com shader toon e animações próprias. Um único Spiffo aparece perto de você de vez em quando e solta frases. Os olhos dele seguem você e, se você ficar por perto, às vezes ele sorri e acena. Dê a ele 150 carnes cruas e ganhe o pet (Spiffo Soul). Também dá para capturá-lo com o Soul Catcher e usar o bloco de spawn, que aparece na aba *Animals* do Criativo. No Criativo e no Sandbox ele aparece, mas sem a missão. No multiplayer o NPC não aparece.
 
